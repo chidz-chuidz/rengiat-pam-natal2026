@@ -3,11 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rencana Pengamanan Perayaan Natal Tahun 2026 - Satpol PP Kab. Bantul</title>
+    <title>Rengiat Pengamanan Perayaan Natal Tahun 2026 - Satpol PP Kab. Bantul</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Leaflet.js untuk Peta Lokasi Detail -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
@@ -41,12 +44,51 @@
             color: #1E293B;
         }
         .card-shadow {
-            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+            box-shadow: 0 4px 20px -2px rgba(30, 41, 59, 0.06);
         }
         .tab-active {
             background-color: #4B5320;
             color: #ffffff;
             border-color: #4B5320;
+        }
+        .leaflet-container {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            z-index: 10;
+        }
+        .church-pin {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            font-weight: 800;
+            font-size: 12px;
+            color: #ffffff;
+            background-color: #3D441B;
+            border: 2.5px solid #EAB308;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.35);
+            transition: transform 0.15s ease;
+        }
+        .church-pin.active-pin {
+            background-color: #0F172A;
+            border-color: #FACC15;
+            transform: scale(1.18);
+            z-index: 999 !important;
+        }
+        .hq-pin {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 13px;
+            color: #0F172A;
+            background-color: #EAB308;
+            border: 2.5px solid #0F172A;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.35);
         }
         @media print {
             .no-print {
@@ -57,40 +99,38 @@
             }
             .card-shadow {
                 box-shadow: none !important;
-                border: 1px solid #cbd5e1 !important;
+                border: 1px solid #e2e8f0 !important;
             }
             .print-break {
                 page-break-inside: avoid;
-            }
-            #legalPanelBody {
-                display: block !important;
             }
         }
     </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
-    <!-- 1. HEADER RESMI (TANPA LOGO BINTANG/EMBLEM BESAR) -->
+    <!-- Header / Banner Instansi -->
     <header class="bg-gradient-to-r from-satpol-navyDeep via-satpol-navy to-satpol-oliveDark text-white border-b-4 border-satpol-goldLight shadow-lg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-satpol-goldLight/20 text-satpol-goldLight border border-satpol-goldLight/40 mb-2">
-                        <i class="fa-solid fa-shield-halved"></i> OPERASI PENGAMANAN NATAL 2026 &bull; 24 – 25 DESEMBER 2026
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="text-center md:text-left">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-satpol-goldLight/20 text-satpol-goldLight border border-satpol-goldLight/30 mb-1">
+                        <i class="fa-solid fa-shield-halved"></i> RENCANA PENGAMANAN PERAYAAN NATAL TAHUN 2026
                     </div>
-                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-snug">
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
                         SATUAN POLISI PAMONG PRAJA KABUPATEN BANTUL
                     </h1>
-                    <p class="text-sm sm:text-base font-bold text-satpol-goldLight mt-1">
-                        RENCANA PENGAMANAN PERAYAAN NATAL TAHUN 2026 DI WILAYAH KABUPATEN BANTUL
+                    <p class="text-sm sm:text-base text-satpol-goldLight font-bold mt-0.5">
+                        RENGIAT PENGAMANAN PERAYAAN NATAL TAHUN 2026 DI WILAYAH KABUPATEN BANTUL
                     </p>
-                    <p class="text-xs sm:text-sm text-slate-200 mt-1">
-                        Bidang Ketentraman dan Ketertiban Umum &bull; Pengamanan Ibadah Malam Natal &amp; Perayaan Natal (24 – 25 Desember 2026)
+                    <p class="text-xs sm:text-sm text-slate-200 mt-0.5">
+                        Kesiapan Pengamanan &amp; Pencegahan Gangguan Trantibum &bull; 24 &amp; 25 Desember 2026
                     </p>
                 </div>
 
-                <div class="flex items-center gap-3 shrink-0 no-print">
-                    <button onclick="window.print()" class="inline-flex items-center gap-2 bg-satpol-goldLight hover:bg-yellow-500 text-satpol-navyDeep font-extrabold px-4 py-2.5 rounded-xl transition shadow-md text-sm cursor-pointer">
+                <!-- Tombol Aksi Cetak / Simpan PDF -->
+                <div class="flex items-center gap-3 no-print">
+                    <button onclick="window.print()" class="inline-flex items-center gap-2 bg-satpol-goldLight hover:bg-yellow-500 text-satpol-navyDeep font-bold px-4 py-2.5 rounded-xl transition shadow-md text-sm cursor-pointer">
                         <i class="fa-solid fa-print"></i>
                         <span>Cetak / Simpan PDF</span>
                     </button>
@@ -99,821 +139,764 @@
         </div>
     </header>
 
-    <!-- 2. PANEL DASAR HUKUM & CAKUPAN OPERASI (DAPAT DIPERLUAS / DISEMBUNYIKAN) -->
-    <section aria-label="Dasar Hukum dan Cakupan Operasi" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        <div class="bg-white rounded-2xl card-shadow border border-slate-200 overflow-hidden print-break">
-            <button type="button" onclick="toggleLegalPanel()" class="w-full px-5 sm:px-6 py-4 bg-slate-50/90 hover:bg-slate-100/80 transition flex items-center justify-between gap-4 text-left cursor-pointer">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-satpol-olive text-white flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-scale-balanced text-sm"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-sm sm:text-base font-extrabold text-satpol-navy">
-                            Dasar Hukum, Pokok Kegiatan &amp; Cakupan Pengamanan Wilayah (± 51 Gereja &amp; 8 Gereja Fokus)
-                        </h2>
-                        <p class="text-xs text-slate-500">
-                            Landasan regulasi pengamanan trantibum dan daftar 8 gereja prioritas dengan jemaat terbanyak
-                        </p>
-                    </div>
-                </div>
-                <span id="legalToggleBadge" class="inline-flex items-center gap-1.5 text-xs font-bold text-satpol-oliveDark bg-satpol-olive/10 border border-satpol-olive/25 px-3 py-1.5 rounded-lg shrink-0 no-print">
-                    <span id="legalToggleText">Sembunyikan</span>
-                    <i id="legalToggleIcon" class="fa-solid fa-chevron-up"></i>
-                </span>
-            </button>
-
-            <div id="legalPanelBody" class="p-5 sm:p-6 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Kolom Kiri: Dasar Hukum & Pokok Kegiatan -->
-                <div class="lg:col-span-6 space-y-4">
-                    <div>
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-satpol-oliveDark mb-2 flex items-center gap-1.5">
-                            <i class="fa-solid fa-gavel"></i> Dasar Hukum Pelaksanaan:
-                        </h3>
-                        <ol class="space-y-2 text-xs sm:text-sm text-slate-700 list-decimal list-inside bg-slate-50 p-4 rounded-xl border border-slate-200">
-                            <li class="leading-relaxed"><strong>Peraturan Pemerintah Nomor 16 Tahun 2018</strong> Tentang Satuan Polisi Pamong Praja;</li>
-                            <li class="leading-relaxed"><strong>Peraturan Menteri Dalam Negeri Nomor 54 Tahun 2011</strong> Tentang Standar Operasional Prosedur Satuan Polisi Pamong Praja;</li>
-                            <li class="leading-relaxed"><strong>Peraturan Daerah Kabupaten Bantul Nomor 04 Tahun 2018</strong> Tentang Penyelenggaraan Ketenteraman dan Ketertiban Umum.</li>
-                        </ol>
-                    </div>
-
-                    <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-xs text-slate-700 leading-relaxed">
-                        <div class="font-extrabold text-amber-900 mb-1 flex items-center gap-1.5">
-                            <i class="fa-solid fa-circle-info text-amber-700"></i> Pokok &amp; Langkah Kegiatan:
-                        </div>
-                        Menanggulangi ancaman gangguan ketertiban umum dan ketenteraman masyarakat (Trantibum) terhadap kelancaran ibadah umat Kristen dan Katolik pada <strong>Kamis, 24 Desember 2026</strong> dan <strong>Jumat, 25 Desember 2026</strong> secara terpadu bersama instansi terkait.
-                    </div>
-                </div>
-
-                <!-- Kolom Kanan: Cakupan Wilayah & 8 Gereja Fokus -->
-                <div class="lg:col-span-6 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-satpol-navy flex items-center gap-1.5">
-                            <i class="fa-solid fa-church text-satpol-olive"></i> Cakupan Wilayah &amp; 8 Gereja Prioritas:
-                        </h3>
-                        <span class="text-[11px] font-extrabold text-satpol-oliveDark bg-satpol-olive/10 px-2.5 py-0.5 rounded-full border border-satpol-olive/20">
-                            8 Fokus dari ± 51 Gereja se-Kab. Bantul
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-600 leading-relaxed">
-                        Total terdapat kurang lebih <strong>51 gereja</strong> di wilayah Kabupaten Bantul, dengan pengamanan fokus diprioritaskan pada <strong>8 gereja</strong> yang memiliki jumlah jemaat terbanyak dan potensi kerawanan gangguan trantibum:
-                    </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-semibold text-slate-800">
-                            <i class="fa-solid fa-circle-check text-satpol-olive"></i>
-                            <span>1. Gereja HKTY Ganjuran <span class="text-slate-500 font-normal">(Bambanglipuro)</span></span>
-                        </div>
-                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-semibold text-slate-800">
-                            <i class="fa-solid fa-circle-check text-satpol-olive"></i>
-                            <span>2. Gereja St. Yakobus Klodran <span class="text-slate-500 font-normal">(Bantul)</span></span>
-                        </div>
-                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-semibold text-slate-800">
-                            <i class="fa-solid fa-circle-check text-satpol-olive"></i>
-                            <span>3. Gereja Salib Suci Gunung Sempu <span class="text-slate-500 font-normal">(Kasihan)</span></span>
-                        </div>
-                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-semibold text-slate-800">
-                            <i class="fa-solid fa-circle-check text-satpol-olive"></i>
-                            <span>4. Gereja St. Theresia Gubug <span class="text-slate-500 font-normal">(Sedayu)</span></span>
-                        </div>
-                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-semibold text-slate-800">
-                            <i class="fa-solid fa-circle-check text-satpol-olive"></i>
-                            <span>5. Gereja St. Paulus Pringgolayan <span class="text-slate-500 font-normal">(Banguntapan)</span></span>
-                        </div>
-                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-semibold text-slate-800">
-                            <i class="fa-solid fa-circle-check text-satpol-olive"></i>
-                            <span>6. Gereja Kristen Bopkri Bejen <span class="text-slate-500 font-normal">(Bantul)</span></span>
-                        </div>
-                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-semibold text-slate-800">
-                            <i class="fa-solid fa-circle-check text-satpol-olive"></i>
-                            <span>7. Gereja Katolik St. Yusup Padokan <span class="text-slate-500 font-normal">(Kasihan)</span></span>
-                        </div>
-                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-semibold text-slate-800">
-                            <i class="fa-solid fa-circle-check text-satpol-olive"></i>
-                            <span>8. Gereja St. Martinus Bangunharjo <span class="text-slate-500 font-normal">(Sewon)</span></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 3. BILAH KONTROL FILTER & PENCARIAN INTERAKTIF (STICKY) -->
-    <div class="bg-white border-y border-slate-200 sticky top-0 z-30 shadow-sm mt-6 no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-2.5">
-            <!-- Baris 1: Filter Hari/Tanggal & Pencarian Cepat -->
+    <!-- Bilah Kontrol Filter -->
+    <div class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5 mr-1">
-                        <i class="fa-regular fa-calendar-check text-satpol-olive"></i> Hari/Tanggal:
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5 mr-1">
+                        <i class="fa-solid fa-calendar-day text-satpol-olive"></i> Hari/Tanggal:
                     </span>
-                    <button data-day="ALL" class="day-btn tab-active px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Semua Hari (24–25 Des 2026)
+                    <button data-day="ALL" class="day-btn tab-active px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-300 transition cursor-pointer">
+                        Semua (24 &amp; 25 Des)
                     </button>
-                    <button data-day="Kamis, 24 Desember 2026" class="day-btn bg-slate-50 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Kamis, 24 Des 2026 (Malam Natal)
+                    <button data-day="KAMIS" class="day-btn bg-slate-50 hover:bg-slate-100 text-slate-700 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-300 transition cursor-pointer">
+                        Kamis, 24 Des 2026
                     </button>
-                    <button data-day="Jumat, 25 Desember 2026" class="day-btn bg-slate-50 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Jumat, 25 Des 2026 (Hari Raya Natal)
+                    <button data-day="JUMAT" class="day-btn bg-slate-50 hover:bg-slate-100 text-slate-700 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-300 transition cursor-pointer">
+                        Jumat, 25 Des 2026
                     </button>
                 </div>
 
-                <!-- Pencarian Cepat -->
-                <div class="relative w-full lg:w-80">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                    <input type="text" id="searchInput" placeholder="Cari gereja, kapanewon, atau jam tugas..." 
-                           class="w-full pl-9 pr-4 py-1.5 text-xs sm:text-sm bg-slate-50 focus:bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-satpol-olive focus:border-satpol-olive">
-                </div>
-            </div>
-
-            <!-- Baris 2: Filter Kapanewon & Urutan Waktu -->
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5 mr-1">
-                        <i class="fa-solid fa-map-pin text-satpol-olive"></i> Kapanewon:
-                    </span>
-                    <button data-wilayah="ALL" class="wilayah-btn tab-active px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Semua Wilayah
-                    </button>
-                    <button data-wilayah="Bambanglipuro" class="wilayah-btn bg-slate-50 hover:bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Bambanglipuro
-                    </button>
-                    <button data-wilayah="Bantul" class="wilayah-btn bg-slate-50 hover:bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Bantul
-                    </button>
-                    <button data-wilayah="Kasihan" class="wilayah-btn bg-slate-50 hover:bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Kasihan
-                    </button>
-                    <button data-wilayah="Sedayu" class="wilayah-btn bg-slate-50 hover:bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Sedayu
-                    </button>
-                    <button data-wilayah="Sewon" class="wilayah-btn bg-slate-50 hover:bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Sewon
-                    </button>
-                    <button data-wilayah="Banguntapan" class="wilayah-btn bg-slate-50 hover:bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Banguntapan
-                    </button>
-                </div>
-
-                <!-- Urutan Waktu -->
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1 mr-1">
-                        <i class="fa-solid fa-arrow-down-short-wide text-satpol-olive"></i> Urutan:
-                    </span>
-                    <button data-sort="DOC_ORDER" class="sort-btn tab-active px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Nomor Urut Gereja
-                    </button>
-                    <button data-sort="CHRONO_ASC" class="sort-btn bg-slate-50 hover:bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Awal &rarr; Akhir
-                    </button>
-                    <button data-sort="CHRONO_DESC" class="sort-btn bg-slate-50 hover:bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Akhir &rarr; Awal
-                    </button>
-                    <button data-sort="PERSONIL_DESC" class="sort-btn bg-slate-50 hover:bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 transition cursor-pointer">
-                        Personil Terbanyak
-                    </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="kapanewonFilter" class="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-map-location-dot text-satpol-olive"></i> Kapanewon:
+                    </label>
+                    <select id="kapanewonFilter" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-satpol-olive">
+                        <option value="ALL">Semua Kapanewon (7 Wilayah)</option>
+                        <option value="Bambanglipuro">Bambanglipuro</option>
+                        <option value="Bantul">Bantul</option>
+                        <option value="Kasihan">Kasihan</option>
+                        <option value="Sedayu">Sedayu</option>
+                        <option value="Sewon">Sewon</option>
+                        <option value="Banguntapan">Banguntapan</option>
+                        <option value="Jetis">Jetis</option>
+                    </select>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- KONTEN UTAMA DASHBOARD -->
+    <!-- Konten Utama Dashboard -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-        <!-- 4. 4 KARTU RINGKASAN KPI DINAMIS -->
-        <section aria-label="Ringkasan KPI Pengamanan">
+        <!-- Indikator Filter Aktif -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between bg-satpol-olive/10 border border-satpol-olive/25 rounded-xl px-4 py-3">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-satpol-olive animate-pulse"></span>
+                <span class="text-xs sm:text-sm font-medium text-slate-700">Filter Aktif: <strong id="activeFilterLabel" class="text-satpol-oliveDark font-bold">Kamis, 24 Des &amp; Jumat, 25 Des 2026 &bull; Semua Kapanewon</strong></span>
+            </div>
+            <span class="text-xs text-slate-500 mt-1 sm:mt-0">Cakupan Wilayah: &plusmn; 51 Gereja &bull; 9 Gereja Fokus Pengamanan</span>
+        </div>
+
+        <!-- SECTION 1: 4 KARTU KPI RINGKASAN DINAMIS -->
+        <section aria-label="Ringkasan KPI">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                <!-- KPI 1: Total Personil PAM Gereja -->
-                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 border-t-4 border-t-satpol-olive hover:border-satpol-olive/50 transition print-break">
+                <!-- KPI 1: Personil PAM Gereja -->
+                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 border-t-4 border-t-satpol-olive print-break">
                     <div class="flex items-start justify-between">
                         <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-satpol-oliveDark">Total Personil PAM Gereja</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-satpol-oliveDark">Personil PAM Gereja</span>
                             <div class="mt-2 flex items-baseline gap-2">
-                                <span id="kpi-pam-personil" class="text-3xl sm:text-4xl font-extrabold text-satpol-navy">60</span>
+                                <span id="kpi-pam-pers" class="text-3xl sm:text-4xl font-extrabold text-satpol-navy">60</span>
                                 <span class="text-sm font-semibold text-slate-500">Personil</span>
                             </div>
                         </div>
-                        <div class="w-11 h-11 rounded-xl bg-satpol-olive/10 text-satpol-olive flex items-center justify-center text-lg shrink-0">
-                            <i class="fa-solid fa-users-shield"></i>
+                        <div class="w-11 h-11 rounded-xl bg-satpol-olive/10 text-satpol-olive flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-user-shield"></i>
                         </div>
                     </div>
-                    <div class="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-600 leading-snug">
-                        <span id="kpi-pam-sub">Kamis 24 Des: <strong>40 Personil</strong> &bull; Jumat 25 Des: <strong>20 Personil</strong></span>
+                    <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600">
+                        <span id="kpi-pam-sub">24 Des: 40 Pers &bull; 25 Des: 20 Pers</span>
                     </div>
                 </div>
 
-                <!-- KPI 2: Pengawalan Pejabat Monitoring -->
-                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 border-t-4 border-t-satpol-goldLight hover:border-yellow-400 transition print-break">
+                <!-- KPI 2: Total Kekuatan Gabungan (PAM + Pengawalan Pejabat) -->
+                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 border-t-4 border-t-satpol-goldLight print-break">
                     <div class="flex items-start justify-between">
                         <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Pengawalan Pejabat Monitoring</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Total Kekuatan Operasi</span>
                             <div class="mt-2 flex items-baseline gap-2">
-                                <span class="text-3xl sm:text-4xl font-extrabold text-satpol-navy">4</span>
+                                <span id="kpi-total-kekuatan" class="text-3xl sm:text-4xl font-extrabold text-satpol-navy">64</span>
                                 <span class="text-sm font-semibold text-slate-500">Personil</span>
                             </div>
                         </div>
-                        <div class="w-11 h-11 rounded-xl bg-amber-50 text-satpol-goldLight flex items-center justify-center text-lg shrink-0">
-                            <i class="fa-solid fa-car-side"></i>
+                        <div class="w-11 h-11 rounded-xl bg-amber-50 text-satpol-goldLight flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-shield-halved"></i>
                         </div>
                     </div>
-                    <div class="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-600 leading-snug">
-                        <span>Total Gabungan Keseluruhan: <strong id="kpi-total-gabungan" class="text-satpol-navy">64 Personil</strong></span>
+                    <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600">
+                        <span>PAM Gereja (60) + Kawal Pejabat Monitoring (4)</span>
                     </div>
                 </div>
 
-                <!-- KPI 3: Gereja Fokus Pengamanan -->
-                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 border-t-4 border-t-teal-700 hover:border-teal-400 transition print-break">
+                <!-- KPI 3: Jumlah Gereja Fokus -->
+                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 border-t-4 border-t-teal-700 print-break">
                     <div class="flex items-start justify-between">
                         <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-teal-800">Gereja Fokus Pengamanan</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-teal-800">Gereja Fokus PAM</span>
                             <div class="mt-2 flex items-baseline gap-2">
-                                <span id="kpi-gereja-fokus" class="text-3xl sm:text-4xl font-extrabold text-satpol-navy">8</span>
-                                <span class="text-sm font-semibold text-slate-500">Prioritas</span>
+                                <span id="kpi-gereja-count" class="text-3xl sm:text-4xl font-extrabold text-satpol-navy">9</span>
+                                <span class="text-sm font-semibold text-slate-500">Lokasi</span>
                             </div>
                         </div>
-                        <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center text-lg shrink-0">
+                        <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center text-lg">
                             <i class="fa-solid fa-church"></i>
                         </div>
                     </div>
-                    <div class="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-600 leading-snug">
-                        <span id="kpi-gereja-sub">Dari ± 51 Gereja di 6 Kapanewon Kabupaten Bantul</span>
+                    <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600">
+                        <span>Dari &plusmn; 51 gereja di Kab. Bantul</span>
                     </div>
                 </div>
 
-                <!-- KPI 4: Total Plot / Sesi Pengamanan -->
-                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 border-t-4 border-t-satpol-navy hover:border-slate-400 transition print-break">
+                <!-- KPI 4: Total Sesi Pengamanan -->
+                <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 border-t-4 border-t-satpol-navy print-break">
                     <div class="flex items-start justify-between">
                         <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-satpol-navy">Total Plot / Sesi Tugas</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-satpol-navy">Total Sesi Tugas PAM</span>
                             <div class="mt-2 flex items-baseline gap-2">
-                                <span id="kpi-total-sesi" class="text-3xl sm:text-4xl font-extrabold text-satpol-navy">20</span>
+                                <span id="kpi-sesi-count" class="text-3xl sm:text-4xl font-extrabold text-satpol-navy">21</span>
                                 <span class="text-sm font-semibold text-slate-500">Sesi</span>
                             </div>
                         </div>
-                        <div class="w-11 h-11 rounded-xl bg-slate-100 text-satpol-navy flex items-center justify-center text-lg shrink-0">
-                            <i class="fa-solid fa-clipboard-check"></i>
+                        <div class="w-11 h-11 rounded-xl bg-slate-100 text-satpol-navy flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-clock"></i>
                         </div>
                     </div>
-                    <div class="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-600 leading-snug">
-                        <span id="kpi-sesi-sub">Kamis 24 Des: <strong>11 Sesi</strong> &bull; Jumat 25 Des: <strong>9 Sesi</strong></span>
+                    <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600">
+                        <span id="kpi-sesi-sub">Kamis: 12 Sesi &bull; Jumat: 9 Sesi</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 5. 3 DIAGRAM VISUAL INTERAKTIF (CHART.JS) -->
-        <section aria-label="Diagram Statistik Pengamanan Natal 2026" class="space-y-6">
-            <!-- Diagram 1: Grouped Bar Chart - Distribusi Personil PAM per Gereja Fokus -->
+        <!-- SECTION 2: PETA LOKASI DETAIL DI MAPS (LEAFLET.JS + GOOGLE MAPS) -->
+        <section aria-label="Peta Lokasi Detail Gereja" class="bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 print-break">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-satpol-oliveDark mb-1">
+                        <i class="fa-solid fa-map-pin text-amber-500"></i> Pemetaan Geospasial Lokasi Pengamanan
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-satpol-navy">Peta Lokasi Detail Gereja Fokus Perayaan Natal 2026</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Klik pin bernomor pada peta atau pilih lokasi pada daftar di samping untuk melihat koordinat, alamat detail, jadwal PAM, dan navigasi Google Maps</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button onclick="resetMapView()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer">
+                        <i class="fa-solid fa-maximize mr-1"></i> Tampilkan Semua Titik
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Peta Interaktif -->
+                <div class="lg:col-span-7 flex flex-col gap-3">
+                    <div id="natalMap" class="w-full h-80 sm:h-96 lg:h-[440px] rounded-xl border border-slate-200 overflow-hidden shadow-inner"></div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80">
+                        <div class="flex flex-wrap items-center gap-4">
+                            <span class="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                                <span class="w-4 h-4 rounded bg-satpol-goldLight border border-slate-900 inline-flex items-center justify-center text-[10px] font-extrabold">M</span>
+                                Mako Satpol PP Bantul
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                                <span class="w-4 h-4 rounded-full bg-satpol-oliveDark border-2 border-satpol-goldLight inline-block"></span>
+                                Gereja Fokus PAM (1–9)
+                            </span>
+                        </div>
+                        <span class="text-[11px] text-slate-500">Wilayah Kab. Bantul, DIY</span>
+                    </div>
+                </div>
+
+                <!-- Panel Detail Lokasi Terpilih & Daftar Titik -->
+                <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+                    <!-- Kartu Detail Lokasi Aktif -->
+                    <div id="selectedLocationCard" class="bg-slate-50 rounded-xl p-4 border border-satpol-olive/30 space-y-3">
+                        <!-- Diisi otomatis via JS -->
+                    </div>
+
+                    <!-- Daftar 9 Lokasi Gereja + Mako -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                        <div class="bg-slate-100 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-slate-700 border-b border-slate-200 flex items-center justify-between">
+                            <span>Daftar Titik Lokasi di Peta</span>
+                            <span class="text-satpol-oliveDark">Klik untuk Fokus</span>
+                        </div>
+                        <div id="locationQuickList" class="max-h-56 overflow-y-auto divide-y divide-slate-100 text-xs">
+                            <!-- Diisi otomatis via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: 3 DIAGRAM INTERAKTIF (CHART.JS) -->
+        <section aria-label="Diagram Statistik Pengamanan" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Diagram 1: Bar Chart Perbandingan Personil per Gereja (Kamis 24 Des vs Jumat 25 Des) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 print-break">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-satpol-navy">Alokasi Personil PAM per Gereja (24 vs 25 Des 2026)</h3>
+                            <p class="text-xs text-slate-500">Akumulasi jumlah personil pengamanan tiap gereja fokus berdasarkan hari pelaksanaan</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-satpol-olive/10 text-satpol-oliveDark">
+                            <i class="fa-solid fa-chart-column"></i> Total: 60 Pers
+                        </span>
+                    </div>
+                    <div class="relative h-72 sm:h-80 w-full">
+                        <canvas id="churchPersonnelChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Diagram 2: Doughnut Chart Distribusi Personil per Kapanewon -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 print-break">
+                    <div class="mb-4">
+                        <h3 class="text-base sm:text-lg font-bold text-satpol-navy">Proporsi Personil PAM per Kapanewon</h3>
+                        <p id="kapanewonChartSubtitle" class="text-xs text-slate-500">Sebaran kekuatan personil pada 7 kapanewon di Kabupaten Bantul</p>
+                    </div>
+                    <div class="relative h-72 sm:h-80 w-full flex items-center justify-center">
+                        <canvas id="kapanewonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagram 3: Bar Chart Komposisi Kekuatan Personil Operasi -->
             <div class="bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 print-break">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                     <div>
-                        <h3 class="text-base sm:text-lg font-extrabold text-satpol-navy">
-                            Distribusi Personil PAM per Gereja Fokus (Kamis 24 Des vs Jumat 25 Des 2026)
-                        </h3>
-                        <p class="text-xs text-slate-500">
-                            Perbandingan jumlah plot personil Satpol PP pada 8 gereja prioritas pengamanan
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-4 text-xs font-bold">
-                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-satpol-olive inline-block"></span> Kamis, 24 Des (40 Pers)</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-satpol-goldLight inline-block"></span> Jumat, 25 Des (20 Pers)</span>
+                        <h3 class="text-base sm:text-lg font-bold text-satpol-navy">Komposisi Kekuatan Personil Pengamanan &amp; Monitoring Natal 2026</h3>
+                        <p class="text-xs text-slate-500">Rincian PAM Gereja Kamis 24 Desember (40 Pers), PAM Gereja Jumat 25 Desember (20 Pers), dan Pengawalan Pejabat Monitoring (4 Pers)</p>
                     </div>
                 </div>
-                <div class="relative h-72 sm:h-80 w-full">
-                    <canvas id="chartGereja"></canvas>
-                </div>
-            </div>
-
-            <!-- Baris 2: Diagram 2 (Doughnut) & Diagram 3 (Horizontal Bar) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Diagram 2: Doughnut Chart - Proporsi Kekuatan Personil per Kapanewon -->
-                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 print-break">
-                    <div class="mb-4">
-                        <h3 class="text-base sm:text-lg font-extrabold text-satpol-navy">
-                            Proporsi Kekuatan Personil per Kapanewon
-                        </h3>
-                        <p class="text-xs text-slate-500">
-                            Sebaran 60 personil PAM gereja pada 6 wilayah Kapanewon
-                        </p>
-                    </div>
-                    <div class="relative h-64 w-full">
-                        <canvas id="chartKapanewon"></canvas>
-                    </div>
-                </div>
-
-                <!-- Diagram 3: Horizontal Bar Chart - Rekapitulasi Plot Personil Berdasarkan Hari & Tugas -->
-                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 print-break">
-                    <div class="mb-4">
-                        <h3 class="text-base sm:text-lg font-extrabold text-satpol-navy">
-                            Rekapitulasi Plot Personil Berdasarkan Hari &amp; Jenis Tugas
-                        </h3>
-                        <p class="text-xs text-slate-500">
-                            Total pengerahan kekuatan Satpol PP Kabupaten Bantul (60 PAM Gereja + 4 Pengawalan Pejabat = 64 Personil)
-                        </p>
-                    </div>
-                    <div class="relative h-64 w-full">
-                        <canvas id="chartRekapTugas"></canvas>
-                    </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="compositionChart"></canvas>
                 </div>
             </div>
         </section>
 
-        <!-- 6. TABEL & KARTU JADWAL PENGAMANAN LENGKAP (20 SESI TUGAS + REKAPITULASI) -->
-        <section aria-label="Tabel dan Kartu Jadwal Pengamanan Lengkap" class="bg-white rounded-2xl card-shadow border border-slate-100 overflow-hidden print-break">
-            <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-satpol-oliveDark mb-1">
-                        <i class="fa-solid fa-list-check"></i> Plotting Personil Pengamanan Gereja
-                    </div>
-                    <h3 class="text-lg sm:text-xl font-extrabold text-satpol-navy">
-                        Jadwal Pengamanan Perayaan Natal Tahun 2026 (8 Gereja Fokus)
+        <!-- SECTION 4: DASAR HUKUM, CATATAN POTENSI GANGGUAN & PENGAWALAN PEJABAT -->
+        <section aria-label="Dasar Hukum dan Catatan Operasi" class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-break">
+            <!-- Dasar Hukum & Cakupan -->
+            <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 space-y-4">
+                <h3 class="text-base sm:text-lg font-bold text-satpol-navy flex items-center gap-2">
+                    <i class="fa-solid fa-scale-balanced text-satpol-olive"></i>
+                    <span>Dasar Hukum &amp; Pokok Rencana Kegiatan</span>
+                </h3>
+                <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm text-slate-700">
+                    <li><strong>Peraturan Pemerintah Nomor 16 Tahun 2018</strong> tentang Satuan Polisi Pamong Praja.</li>
+                    <li><strong>Peraturan Menteri Dalam Negeri Nomor 54 Tahun 2011</strong> tentang Standar Operasional Prosedur Satuan Polisi Pamong Praja.</li>
+                    <li><strong>Peraturan Daerah Kabupaten Bantul Nomor 04 Tahun 2018</strong> tentang Penyelenggaraan Ketenteraman dan Ketertiban Umum.</li>
+                </ol>
+                <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-slate-700 space-y-1.5">
+                    <p class="font-bold text-amber-900"><i class="fa-solid fa-circle-info mr-1"></i> Pokok Kegiatan &amp; Catatan Jemaah Terbanyak / Potensi Trantibum:</p>
+                    <p>Penanggulangan ancaman gangguan ketertiban umum dan ketenteraman masyarakat (Trantibum) pada 24–25 Desember 2026 mencakup <strong>&plusmn; 51 gereja</strong> di Kabupaten Bantul dengan catatan tempat ibadah berjumlah jemaah terbanyak &amp; potensi gangguan tibum tranmas:</p>
+                    <p class="font-medium text-slate-800">Gereja Ganjuran (Bambanglipuro), Gereja Klodran (Bantul), Gereja Gunung Sempu (Kasihan), Gereja Gubug (Sedayu), Gereja Pringgolayan (Banguntapan), Gereja Kristen Bopkri (Bantul), Gereja Katolik Padokan (Kasihan), dan Gereja St. Martinus Bangunharjo (Sewon).</p>
+                </div>
+            </div>
+
+            <!-- Rekapitulasi Personil & Pengawalan Pejabat -->
+            <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 card-shadow border border-slate-100 flex flex-col justify-between space-y-4">
+                <div class="space-y-3">
+                    <h3 class="text-base sm:text-lg font-bold text-satpol-navy flex items-center gap-2">
+                        <i class="fa-solid fa-users-gear text-satpol-olive"></i>
+                        <span>Rekapitulasi Personil PAM &amp; Pengawalan Pejabat</span>
                     </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        Memuat seluruh 20 sesi tugas pengamanan pada Kamis, 24 Desember 2026 &amp; Jumat, 25 Desember 2026 beserta rekapitulasi akhir
-                    </p>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-xs sm:text-sm text-left">
+                            <thead class="bg-slate-100 text-slate-700 uppercase text-xs font-bold">
+                                <tr>
+                                    <th class="px-4 py-2.5">Uraian Penugasan</th>
+                                    <th class="px-4 py-2.5 text-center">Sesi</th>
+                                    <th class="px-4 py-2.5 text-right">Jumlah Personil</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr>
+                                    <td class="px-4 py-2.5 font-medium">PAM Gereja — Kamis, 24 Desember 2026</td>
+                                    <td class="px-4 py-2.5 text-center">12 Sesi</td>
+                                    <td class="px-4 py-2.5 text-right font-bold">40 Personil</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-2.5 font-medium">PAM Gereja — Jumat, 25 Desember 2026</td>
+                                    <td class="px-4 py-2.5 text-center">9 Sesi</td>
+                                    <td class="px-4 py-2.5 text-right font-bold">20 Personil</td>
+                                </tr>
+                                <tr class="bg-satpol-olive/5 font-bold text-satpol-oliveDark">
+                                    <td class="px-4 py-2.5">Subtotal Personil PAM Gereja (24 &amp; 25 Des 2026)</td>
+                                    <td class="px-4 py-2.5 text-center">21 Sesi</td>
+                                    <td class="px-4 py-2.5 text-right">60 Personil</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-2.5 font-medium">Pengawalan Pejabat dlm Rangka Monitoring Perayaan Natal 2026</td>
+                                    <td class="px-4 py-2.5 text-center">Monitoring</td>
+                                    <td class="px-4 py-2.5 text-right font-bold text-amber-800">4 Personil Satpol PP</td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="bg-satpol-navyDeep text-white font-extrabold">
+                                <tr>
+                                    <td colspan="2" class="px-4 py-3 text-xs uppercase tracking-wider">TOTAL KESELURUHAN PERSONIL</td>
+                                    <td class="px-4 py-3 text-right text-satpol-goldLight">64 PERSONIL</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
                 </div>
+                <p class="text-xs text-slate-500">Pelaksanaan pengamanan di lapangan melibatkan koordinasi dengan instansi terkait di wilayah Kabupaten Bantul.</p>
+            </div>
+        </section>
 
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <span id="resultCountBadge" class="text-xs font-extrabold text-satpol-oliveDark bg-satpol-olive/10 border border-satpol-olive/25 px-3 py-1.5 rounded-full">
-                        20 Sesi &bull; 60 Personil
-                    </span>
+        <!-- SECTION 5: JADWAL LENGKAP RENGIAT PENGAMANAN (TABEL & KARTU) -->
+        <section aria-label="Jadwal Lengkap Rengiat Pengamanan" class="bg-white rounded-2xl card-shadow border border-slate-100 overflow-hidden print-break">
+            <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-satpol-navy flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-check text-satpol-olive"></i>
+                            <span>Jadwal Rencana Pengamanan Gereja (24 &amp; 25 Desember 2026)</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Menampilkan seluruh 21 sesi pengamanan di 9 gereja fokus beserta alamat lokasi dan tautan peta</p>
+                    </div>
 
-                    <!-- Toggle Tampilan Tabel / Kartu -->
-                    <div class="inline-flex rounded-xl border border-slate-300 bg-white p-0.5 no-print">
-                        <button type="button" id="btnViewTable" onclick="setViewMode('TABLE')" class="tab-active px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
-                            <i class="fa-solid fa-table"></i> Tabel
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <div class="relative w-full sm:w-56">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="scheduleSearch" placeholder="Cari gereja / waktu..." class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-satpol-olive">
+                        </div>
+                        <button id="btnViewTable" onclick="setViewMode('TABLE')" class="view-btn tab-active px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 cursor-pointer">
+                            <i class="fa-solid fa-table mr-1"></i> Tabel
                         </button>
-                        <button type="button" id="btnViewCard" onclick="setViewMode('CARD')" class="text-slate-700 hover:bg-slate-100 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
-                            <i class="fa-solid fa-grip"></i> Kartu
+                        <button id="btnViewCard" onclick="setViewMode('CARD')" class="view-btn bg-white hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 cursor-pointer">
+                            <i class="fa-solid fa-grip mr-1"></i> Kartu
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Kontainer Utama Jadwal (Tabel atau Kartu) -->
-            <div id="scheduleContainer" class="p-4 sm:p-6">
-                <!-- Diisi dinamis via JavaScript -->
-            </div>
-
-            <!-- Ringkasan Khusus Pengawalan Pejabat Monitoring (4 Personil Satpol PP) -->
-            <div class="px-4 sm:px-6 pb-6">
-                <div class="bg-gradient-to-r from-satpol-navyDeep to-satpol-navy text-white rounded-2xl p-5 border border-satpol-goldLight/40 shadow-md">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div class="flex items-start gap-3.5">
-                            <div class="w-11 h-11 rounded-xl bg-satpol-goldLight/20 border border-satpol-goldLight/50 text-satpol-goldLight flex items-center justify-center text-lg shrink-0 mt-0.5">
-                                <i class="fa-solid fa-user-shield"></i>
-                            </div>
-                            <div>
-                                <div class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-satpol-goldLight mb-1">
-                                    <i class="fa-solid fa-star"></i> Ketentuan Tambahan Pengawalan (Butir 3 Dokumen Rengiat)
-                                </div>
-                                <h4 class="text-sm sm:text-base font-extrabold text-white">
-                                    Pengawalan Pejabat dalam Rangka Monitoring Pelaksanaan Perayaan Natal Tahun 2026
-                                </h4>
-                                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-                                    Selain <strong>60 Personil</strong> pengamanan stasioner di 8 gereja fokus (40 personil pada 24 Desember 2026 dan 20 personil pada 25 Desember 2026), dikerahkan sebanyak <strong>4 Personil Satpol PP</strong> khusus untuk pengawalan pejabat monitoring.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-3 shrink-0 bg-white/10 border border-white/15 rounded-xl px-4 py-3">
-                            <div class="text-right">
-                                <span class="block text-[10px] font-bold uppercase text-slate-300">Pengawalan Pejabat</span>
-                                <span class="text-xl font-extrabold text-satpol-goldLight">4 Personil</span>
-                            </div>
-                            <div class="h-8 w-px bg-white/20"></div>
-                            <div class="text-right">
-                                <span class="block text-[10px] font-bold uppercase text-slate-300">Total Keseluruhan</span>
-                                <span class="text-xl font-extrabold text-white">64 Personil</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div id="scheduleContainer" class="p-5 sm:p-6">
+                <!-- Diisi otomatis via JS -->
             </div>
         </section>
 
     </main>
 
-    <!-- FOOTER -->
+    <!-- Footer -->
     <footer class="bg-satpol-navyDeep text-slate-400 text-xs py-6 mt-8 border-t border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-            <p class="font-bold text-slate-200">SATUAN POLISI PAMONG PRAJA KABUPATEN BANTUL</p>
-            <p>Rencana Pengamanan Perayaan Natal Tahun 2026 &bull; Wilayah Kabupaten Bantul (24 – 25 Desember 2026)</p>
+            <p class="font-semibold text-slate-200">SATUAN POLISI PAMONG PRAJA KABUPATEN BANTUL</p>
+            <p>Rengiat Pengamanan Perayaan Natal Tahun 2026 &bull; 24 &amp; 25 Desember 2026</p>
         </div>
     </footer>
 
     <script>
         // =========================================================================
-        // 1. DATABASE LENGKAP 20 SESI TUGAS PENGAMANAN (100% AKURAT SESUAI DOKUMEN)
+        // 1. DATA LOKASI DETAIL & KOORDINAT MAPS (9 GEREJA FOKUS + MAKO SATPOL PP)
         // =========================================================================
-        const SECURITY_SESSIONS = [
-            // ================= KAMIS, 24 DESEMBER 2026 (11 SESI, TOTAL 40 PERSONIL) =================
+        const HQ_LOCATION = {
+            id: 'HQ',
+            code: 'M',
+            name: 'Kantor Satpol PP Kabupaten Bantul',
+            kapanewon: 'Bantul',
+            address: 'Komplek II, Jl. Lingkar Timur, Manding, Trirenggo, Kec. Bantul, Kabupaten Bantul, DIY',
+            lat: -7.9051418,
+            lng: 110.3505315,
+            mapsUrl: 'https://www.google.com/maps/search/?api=1&query=-7.9051418,110.3505315',
+            note: 'Posko / Titik Kendali Operasional Satpol PP Kab. Bantul'
+        };
+
+        const CHURCHES = [
             {
                 id: 1,
-                churchNo: 1,
-                day: 'Kamis, 24 Desember 2026',
-                dayShort: 'Kamis, 24 Des 2026',
-                dayOrder: 1,
-                church: 'Gereja HKTY Ganjuran',
-                kapanewon: 'Bambanglipuro',
-                timeText: '16.30 WIB s/d 19.30 WIB',
-                startMinutes: 16 * 60 + 30,
-                personil: 4
+                name: 'GKJ Patalan',
+                fullName: 'GKJ Patalan, Jetis, Bantul',
+                kapanewon: 'Jetis',
+                address: 'Jl. Parangtritis No.km.15, Bobok, Patalan, Kec. Jetis, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55781',
+                lat: -7.9284995,
+                lng: 110.3505327,
+                mapsUrl: 'https://www.google.com/maps/search/?api=1&query=-7.9284995,110.3505327'
             },
             {
                 id: 2,
-                churchNo: 1,
-                day: 'Kamis, 24 Desember 2026',
-                dayShort: 'Kamis, 24 Des 2026',
-                dayOrder: 1,
-                church: 'Gereja HKTY Ganjuran',
+                name: 'Gereja HKTY Ganjuran',
+                fullName: 'Gereja HKTY Ganjuran, Bambanglipuro, Bantul',
                 kapanewon: 'Bambanglipuro',
-                timeText: '19.30 WIB s/d Selesai',
-                startMinutes: 19 * 60 + 30,
-                personil: 4
+                address: 'Jl. Ganjuran, Jogodayoh, Sumbermulyo, Kec. Bambanglipuro, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55764',
+                lat: -7.9264812,
+                lng: 110.3192150,
+                mapsUrl: 'https://www.google.com/maps/search/?api=1&query=-7.9264812,110.3192150'
             },
             {
                 id: 3,
-                churchNo: 2,
-                day: 'Kamis, 24 Desember 2026',
-                dayShort: 'Kamis, 24 Des 2026',
-                dayOrder: 1,
-                church: 'Gereja Bopkri Bejen, Bantul',
+                name: 'Gereja Bopkri Bejen, Bantul',
+                fullName: 'Gereja Bopkri Bejen, Bantul',
                 kapanewon: 'Bantul',
-                timeText: '18.30 WIB s/d selesai',
-                startMinutes: 18 * 60 + 30,
-                personil: 4
+                address: 'Jl. Mgr. Sugiyo Pranoto No.SJ169, Area Sawah, Trirenggo, Kec. Bantul, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55714',
+                lat: -7.8909113,
+                lng: 110.3336348,
+                mapsUrl: 'https://www.google.com/maps/search/?api=1&query=-7.8909113,110.3336348'
             },
             {
                 id: 4,
-                churchNo: 3,
-                day: 'Kamis, 24 Desember 2026',
-                dayShort: 'Kamis, 24 Des 2026',
-                dayOrder: 1,
-                church: 'Gereja St. Yakobus Klodran',
+                name: 'Gereja St. Yakobus Klodran',
+                fullName: 'Gereja St. Yakobus Klodran, Bantul',
                 kapanewon: 'Bantul',
-                timeText: '18.30 WIB s/d Selesai',
-                startMinutes: 18 * 60 + 30,
-                personil: 4
+                address: 'Jl. Mgr. Sugiyo Pranoto No.1, Melikan Kidul, Bantul, Kec. Bantul, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55711',
+                lat: -7.8802834,
+                lng: 110.3366762,
+                mapsUrl: 'https://www.google.com/maps/search/?api=1&query=-7.8802834,110.3366762'
             },
             {
                 id: 5,
-                churchNo: 4,
-                day: 'Kamis, 24 Desember 2026',
-                dayShort: 'Kamis, 24 Des 2026',
-                dayOrder: 1,
-                church: 'Gereja ST. Yusup, Padokan, Kasihan',
+                name: 'Gereja ST. Yusup, Padokan, Kasihan',
+                fullName: 'Gereja ST. Yusup, Padokan, Kasihan',
                 kapanewon: 'Kasihan',
-                timeText: '18.00 WIB s/d Selesai',
-                startMinutes: 18 * 60 + 0,
-                personil: 4
+                address: 'Jl. Madukismo No.34, Rogocolo, Tirtonirmolo, Kec. Kasihan, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55184',
+                lat: -7.8309899,
+                lng: 110.3480547,
+                mapsUrl: 'https://www.google.com/maps/search/?api=1&query=-7.8309899,110.3480547'
             },
             {
                 id: 6,
-                churchNo: 5,
-                day: 'Kamis, 24 Desember 2026',
-                dayShort: 'Kamis, 24 Des 2026',
-                dayOrder: 1,
-                church: 'Gereja Salib Suci Gunung Sempu',
+                name: 'Gereja Salib Suci Gunung Sempu',
+                fullName: 'Gereja Salib Suci Gunung Sempu, Kasihan',
                 kapanewon: 'Kasihan',
-                timeText: '18.00 WIB s/d Selesai',
-                startMinutes: 18 * 60 + 0,
-                personil: 4
+                address: '588J+CR9, Jl. Rakai Hino, Kasih, Tamantirto, Kec. Kasihan, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55184',
+                lat: -7.8339515,
+                lng: 110.3321009,
+                mapsUrl: 'https://www.google.com/maps/search/?api=1&query=-7.8339515,110.3321009'
             },
             {
                 id: 7,
-                churchNo: 6,
-                day: 'Kamis, 24 Desember 2026',
-                dayShort: 'Kamis, 24 Des 2026',
-                dayOrder: 1,
-                church: 'Gereja St. Theresia Gubug Sedayu',
+                name: 'Gereja St. Theresia Gubug Sedayu',
+                fullName: 'Gereja St. Theresia Gubug Sedayu',
                 kapanewon: 'Sedayu',
-                timeText: '16.30 WIB s/d 19.30 WIB',
-                startMinutes: 16 * 60 + 30,
-                personil: 3
+                address: 'Jl. Gubug, Gubug, Argosari, Kec. Sedayu, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55752',
+                lat: -7.8007530,
+                lng: 110.2570164,
+                mapsUrl: 'https://www.google.com/maps/search/?api=1&query=-7.8007530,110.2570164'
             },
             {
                 id: 8,
-                churchNo: 6,
-                day: 'Kamis, 24 Desember 2026',
-                dayShort: 'Kamis, 24 Des 2026',
-                dayOrder: 1,
-                church: 'Gereja St. Theresia Gubug Sedayu',
-                kapanewon: 'Sedayu',
-                timeText: '19.30 WIB s/d Selesai',
-                startMinutes: 19 * 60 + 30,
-                personil: 3
+                name: 'Gereja St. Martinus Bangunharjo',
+                fullName: 'Gereja St. Martinus Bangunharjo, Sewon',
+                kapanewon: 'Sewon',
+                address: '49VF+MQF, Jl. Imogiri Barat No.7, Semail, Bangunharjo, Kec. Sewon, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55188',
+                lat: -7.8559392,
+                lng: 110.3743842,
+                mapsUrl: 'https://www.google.com/maps/search/?api=1&query=-7.8559392,110.3743842'
             },
             {
                 id: 9,
-                churchNo: 7,
-                day: 'Kamis, 24 Desember 2026',
-                dayShort: 'Kamis, 24 Des 2026',
-                dayOrder: 1,
-                church: 'Gereja St. Martinus Bangunharjo',
-                kapanewon: 'Sewon',
-                timeText: '18.30 WIB s/d selesai',
-                startMinutes: 18 * 60 + 30,
-                personil: 4
-            },
-            {
-                id: 10,
-                churchNo: 8,
-                day: 'Kamis, 24 Desember 2026',
-                dayShort: 'Kamis, 24 Des 2026',
-                dayOrder: 1,
-                church: 'Gereja St. Paulus Pringgolayan',
+                name: 'Gereja St. Paulus Pringgolayan',
+                fullName: 'Gereja St. Paulus Pringgolayan, Banguntapan',
                 kapanewon: 'Banguntapan',
-                timeText: '17.00 WIB s/d 19.30 WIB',
-                startMinutes: 17 * 60 + 0,
-                personil: 3
-            },
-            {
-                id: 11,
-                churchNo: 8,
-                day: 'Kamis, 24 Desember 2026',
-                dayShort: 'Kamis, 24 Des 2026',
-                dayOrder: 1,
-                church: 'Gereja St. Paulus Pringgolayan',
-                kapanewon: 'Banguntapan',
-                timeText: '20.00 WIB s/d Selesai',
-                startMinutes: 20 * 60 + 0,
-                personil: 3
-            },
-
-            // ================= JUMAT, 25 DESEMBER 2026 (9 SESI, TOTAL 20 PERSONIL) =================
-            {
-                id: 12,
-                churchNo: 1,
-                day: 'Jumat, 25 Desember 2026',
-                dayShort: 'Jumat, 25 Des 2026',
-                dayOrder: 2,
-                church: 'Gereja HKTY Ganjuran',
-                kapanewon: 'Bambanglipuro',
-                timeText: '07.00 WIB s/d Selesai',
-                startMinutes: 7 * 60 + 0,
-                personil: 3
-            },
-            {
-                id: 13,
-                churchNo: 1,
-                day: 'Jumat, 25 Desember 2026',
-                dayShort: 'Jumat, 25 Des 2026',
-                dayOrder: 2,
-                church: 'Gereja HKTY Ganjuran',
-                kapanewon: 'Bambanglipuro',
-                timeText: '16.30 WIB s/d Selesai',
-                startMinutes: 16 * 60 + 30,
-                personil: 2
-            },
-            {
-                id: 14,
-                churchNo: 2,
-                day: 'Jumat, 25 Desember 2026',
-                dayShort: 'Jumat, 25 Des 2026',
-                dayOrder: 2,
-                church: 'Gereja Bopkri Bejen, Bantul',
-                kapanewon: 'Bantul',
-                timeText: '07.30 WIB s/d Selesai',
-                startMinutes: 7 * 60 + 30,
-                personil: 2
-            },
-            {
-                id: 15,
-                churchNo: 3,
-                day: 'Jumat, 25 Desember 2026',
-                dayShort: 'Jumat, 25 Des 2026',
-                dayOrder: 2,
-                church: 'Gereja St. Yakobus Klodran',
-                kapanewon: 'Bantul',
-                timeText: '07.30 WIB s/d Selesai',
-                startMinutes: 7 * 60 + 30,
-                personil: 3
-            },
-            {
-                id: 16,
-                churchNo: 4,
-                day: 'Jumat, 25 Desember 2026',
-                dayShort: 'Jumat, 25 Des 2026',
-                dayOrder: 2,
-                church: 'Gereja ST. Yusup, Padokan, Kasihan',
-                kapanewon: 'Kasihan',
-                timeText: '07.00 WIB s/d Selesai',
-                startMinutes: 7 * 60 + 0,
-                personil: 2
-            },
-            {
-                id: 17,
-                churchNo: 5,
-                day: 'Jumat, 25 Desember 2026',
-                dayShort: 'Jumat, 25 Des 2026',
-                dayOrder: 2,
-                church: 'Gereja Salib Suci Gunung Sempu',
-                kapanewon: 'Kasihan',
-                timeText: '07.30 WIB s/d Selesai',
-                startMinutes: 7 * 60 + 30,
-                personil: 2
-            },
-            {
-                id: 18,
-                churchNo: 6,
-                day: 'Jumat, 25 Desember 2026',
-                dayShort: 'Jumat, 25 Des 2026',
-                dayOrder: 2,
-                church: 'Gereja St. Theresia Gubug Sedayu',
-                kapanewon: 'Sedayu',
-                timeText: '07.00 WIB s/d Selesai',
-                startMinutes: 7 * 60 + 0,
-                personil: 2
-            },
-            {
-                id: 19,
-                churchNo: 7,
-                day: 'Jumat, 25 Desember 2026',
-                dayShort: 'Jumat, 25 Des 2026',
-                dayOrder: 2,
-                church: 'Gereja St. Martinus Bangunharjo',
-                kapanewon: 'Sewon',
-                timeText: '07.00 WIB s/d selesai',
-                startMinutes: 7 * 60 + 0,
-                personil: 2
-            },
-            {
-                id: 20,
-                churchNo: 8,
-                day: 'Jumat, 25 Desember 2026',
-                dayShort: 'Jumat, 25 Des 2026',
-                dayOrder: 2,
-                church: 'Gereja St. Paulus Pringgolayan',
-                kapanewon: 'Banguntapan',
-                timeText: '07.00 WIB s/d selesai',
-                startMinutes: 7 * 60 + 0,
-                personil: 2
+                address: 'Jl. Wulung Jl. Pringgolayan No.8, Plumbon, Banguntapan, Kec. Banguntapan, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55198',
+                lat: -7.8136518,
+                lng: 110.4027599,
+                mapsUrl: 'https://www.google.com/maps/search/?api=1&query=-7.8136518,110.4027599'
             }
         ];
 
-        // State Interaktif
+        // =========================================================================
+        // 2. DATA 21 SESI RENGIAT PENGAMANAN (SESUAI DOKUMEN 24 & 25 DESEMBER 2026)
+        // =========================================================================
+        const PAM_SCHEDULES = [
+            // Kamis, 24 Desember 2026 (12 Sesi = 40 Personil)
+            { id: 1, churchId: 1, day: 'KAMIS', dayLabel: 'Kamis, 24 Desember 2026', time: '18.00 WIB s/d selesai', personil: 4 },
+            { id: 2, churchId: 2, day: 'KAMIS', dayLabel: 'Kamis, 24 Desember 2026', time: '16.30 WIB s/d 19.30 WIB', personil: 4 },
+            { id: 3, churchId: 2, day: 'KAMIS', dayLabel: 'Kamis, 24 Desember 2026', time: '19.30 WIB s/d Selesai', personil: 3 },
+            { id: 4, churchId: 3, day: 'KAMIS', dayLabel: 'Kamis, 24 Desember 2026', time: '18.30 WIB s/d selesai', personil: 4 },
+            { id: 5, churchId: 4, day: 'KAMIS', dayLabel: 'Kamis, 24 Desember 2026', time: '18.30 WIB s/d Selesai', personil: 3 },
+            { id: 6, churchId: 5, day: 'KAMIS', dayLabel: 'Kamis, 24 Desember 2026', time: '18.00 WIB s/d Selesai', personil: 4 },
+            { id: 7, churchId: 6, day: 'KAMIS', dayLabel: 'Kamis, 24 Desember 2026', time: '18.00 WIB s/d Selesai', personil: 4 },
+            { id: 8, churchId: 7, day: 'KAMIS', dayLabel: 'Kamis, 24 Desember 2026', time: '16.30 WIB s/d 19.30 WIB', personil: 3 },
+            { id: 9, churchId: 7, day: 'KAMIS', dayLabel: 'Kamis, 24 Desember 2026', time: '19.30 WIB s/d Selesai', personil: 2 },
+            { id: 10, churchId: 8, day: 'KAMIS', dayLabel: 'Kamis, 24 Desember 2026', time: '18.30 WIB s/d selesai', personil: 4 },
+            { id: 11, churchId: 9, day: 'KAMIS', dayLabel: 'Kamis, 24 Desember 2026', time: '17.00 WIB s/d 19.30 WIB', personil: 3 },
+            { id: 12, churchId: 9, day: 'KAMIS', dayLabel: 'Kamis, 24 Desember 2026', time: '20.00 WIB s/d Selesai', personil: 2 },
+
+            // Jumat, 25 Desember 2026 (9 Sesi = 20 Personil)
+            { id: 13, churchId: 2, day: 'JUMAT', dayLabel: 'Jumat, 25 Desember 2026', time: '07.00 WIB s/d Selesai', personil: 3 },
+            { id: 14, churchId: 2, day: 'JUMAT', dayLabel: 'Jumat, 25 Desember 2026', time: '16.30 WIB s/d Selesai', personil: 2 },
+            { id: 15, churchId: 3, day: 'JUMAT', dayLabel: 'Jumat, 25 Desember 2026', time: '07.30 WIB s/d Selesai', personil: 2 },
+            { id: 16, churchId: 4, day: 'JUMAT', dayLabel: 'Jumat, 25 Desember 2026', time: '07.30 WIB s/d Selesai', personil: 3 },
+            { id: 17, churchId: 5, day: 'JUMAT', dayLabel: 'Jumat, 25 Desember 2026', time: '07.00 WIB s/d Selesai', personil: 2 },
+            { id: 18, churchId: 6, day: 'JUMAT', dayLabel: 'Jumat, 25 Desember 2026', time: '07.30 WIB s/d Selesai', personil: 2 },
+            { id: 19, churchId: 7, day: 'JUMAT', dayLabel: 'Jumat, 25 Desember 2026', time: '07.00 WIB s/d Selesai', personil: 2 },
+            { id: 20, churchId: 8, day: 'JUMAT', dayLabel: 'Jumat, 25 Desember 2026', time: '07.00 WIB s/d selesai', personil: 2 },
+            { id: 21, churchId: 9, day: 'JUMAT', dayLabel: 'Jumat, 25 Desember 2026', time: '07.00 WIB s/d selesai', personil: 2 }
+        ];
+
+        // State
         let selectedDay = 'ALL';
-        let selectedWilayah = 'ALL';
-        let sortMode = 'DOC_ORDER';
+        let selectedKapanewon = 'ALL';
+        let searchTerm = '';
         let viewMode = 'TABLE';
-        let searchQuery = '';
-        let legalPanelExpanded = true;
+        let selectedLocationId = 1;
 
-        // =========================================================================
-        // 2. TOGGLE PANEL DASAR HUKUM & VIEW MODE
-        // =========================================================================
-        function toggleLegalPanel() {
-            legalPanelExpanded = !legalPanelExpanded;
-            const body = document.getElementById('legalPanelBody');
-            const text = document.getElementById('legalToggleText');
-            const icon = document.getElementById('legalToggleIcon');
+        // Map & Chart instances
+        let map = null;
+        let markersById = {};
+        let churchChartInstance = null;
+        let kapanewonChartInstance = null;
+        let compositionChartInstance = null;
 
-            if (legalPanelExpanded) {
-                body.classList.remove('hidden');
-                text.textContent = 'Sembunyikan';
-                icon.className = 'fa-solid fa-chevron-up';
-            } else {
-                body.classList.add('hidden');
-                text.textContent = 'Tampilkan';
-                icon.className = 'fa-solid fa-chevron-down';
-            }
+        function getChurchById(id) {
+            return CHURCHES.find(c => c.id === id);
         }
 
-        function setViewMode(mode) {
-            viewMode = mode;
-            const btnTable = document.getElementById('btnViewTable');
-            const btnCard = document.getElementById('btnViewCard');
-
-            if (mode === 'TABLE') {
-                btnTable.classList.add('tab-active');
-                btnTable.classList.remove('text-slate-700', 'hover:bg-slate-100');
-                btnCard.classList.remove('tab-active');
-                btnCard.classList.add('text-slate-700', 'hover:bg-slate-100');
-            } else {
-                btnCard.classList.add('tab-active');
-                btnCard.classList.remove('text-slate-700', 'hover:bg-slate-100');
-                btnTable.classList.remove('tab-active');
-                btnTable.classList.add('text-slate-700', 'hover:bg-slate-100');
-            }
-            renderSchedule(getFilteredAndSortedSessions());
-        }
-
-        // =========================================================================
-        // 3. FILTER & PENGURUTAN DATA
-        // =========================================================================
-        function getFilteredAndSortedSessions() {
-            const q = searchQuery.toLowerCase().trim();
-            const filtered = SECURITY_SESSIONS.filter(item => {
-                if (selectedDay !== 'ALL' && item.day !== selectedDay) return false;
-                if (selectedWilayah !== 'ALL' && item.kapanewon !== selectedWilayah) return false;
-                if (q) {
-                    const match =
-                        item.church.toLowerCase().includes(q) ||
-                        item.kapanewon.toLowerCase().includes(q) ||
-                        item.timeText.toLowerCase().includes(q) ||
-                        item.day.toLowerCase().includes(q);
-                    if (!match) return false;
+        function getFilteredSchedules() {
+            return PAM_SCHEDULES.filter(s => {
+                const c = getChurchById(s.churchId);
+                if (selectedDay !== 'ALL' && s.day !== selectedDay) return false;
+                if (selectedKapanewon !== 'ALL' && c.kapanewon !== selectedKapanewon) return false;
+                if (searchTerm) {
+                    const q = searchTerm.toLowerCase();
+                    const hay = `${c.name} ${c.fullName} ${c.kapanewon} ${c.address} ${s.time} ${s.dayLabel}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
                 }
                 return true;
             });
+        }
 
-            const sorted = filtered.slice();
-            if (sortMode === 'CHRONO_ASC') {
-                sorted.sort((a, b) => {
-                    if (a.dayOrder !== b.dayOrder) return a.dayOrder - b.dayOrder;
-                    if (a.startMinutes !== b.startMinutes) return a.startMinutes - b.startMinutes;
-                    return a.id - b.id;
+        // =========================================================================
+        // 3. PETA LOKASI DETAIL (LEAFLET.JS)
+        // =========================================================================
+        function initMap() {
+            map = L.map('natalMap', { zoomControl: true }).setView([-7.885, 110.335], 11);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            // Marker Mako Satpol PP
+            const hqIcon = L.divIcon({
+                className: '',
+                html: `<div class="hq-pin">M</div>`,
+                iconSize: [34, 34],
+                iconAnchor: [17, 17]
+            });
+
+            const hqMarker = L.marker([HQ_LOCATION.lat, HQ_LOCATION.lng], { icon: hqIcon }).addTo(map);
+            hqMarker.bindPopup(`
+                <div class="text-xs space-y-1 min-w-[210px]">
+                    <div class="font-bold text-slate-900 text-sm">${HQ_LOCATION.name}</div>
+                    <div class="text-slate-600">${HQ_LOCATION.address}</div>
+                    <div class="text-[11px] font-mono text-slate-500">GPS: ${HQ_LOCATION.lat.toFixed(6)}, ${HQ_LOCATION.lng.toFixed(6)}</div>
+                    <a href="${HQ_LOCATION.mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 text-blue-700 font-bold underline">Buka di Google Maps &rarr;</a>
+                </div>
+            `);
+            hqMarker.on('click', () => selectLocation('HQ', false));
+            markersById['HQ'] = hqMarker;
+
+            // Marker 9 Gereja Fokus
+            CHURCHES.forEach(c => {
+                const icon = L.divIcon({
+                    className: '',
+                    html: `<div id="pin-el-${c.id}" class="church-pin">${c.id}</div>`,
+                    iconSize: [30, 30],
+                    iconAnchor: [15, 15]
                 });
-            } else if (sortMode === 'CHRONO_DESC') {
-                sorted.sort((a, b) => {
-                    if (a.dayOrder !== b.dayOrder) return b.dayOrder - a.dayOrder;
-                    if (a.startMinutes !== b.startMinutes) return b.startMinutes - a.startMinutes;
-                    return b.id - a.id;
-                });
-            } else if (sortMode === 'PERSONIL_DESC') {
-                sorted.sort((a, b) => {
-                    if (b.personil !== a.personil) return b.personil - a.personil;
-                    return a.id - b.id;
-                });
-            } else {
-                // DOC_ORDER: Nomor urut asli sesuai dokumen
-                sorted.sort((a, b) => a.id - b.id);
+                const marker = L.marker([c.lat, c.lng], { icon }).addTo(map);
+                marker.bindPopup(`
+                    <div class="text-xs space-y-1 min-w-[220px]">
+                        <div class="font-bold text-slate-900 text-sm">${c.id}. ${c.name}</div>
+                        <div class="text-amber-800 font-semibold">Kap. ${c.kapanewon}</div>
+                        <div class="text-slate-600 leading-snug">${c.address}</div>
+                        <div class="text-[11px] font-mono text-slate-500">GPS: ${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}</div>
+                        <a href="${c.mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 text-blue-700 font-bold underline">Buka Lokasi di Google Maps &rarr;</a>
+                    </div>
+                `);
+                marker.on('click', () => selectLocation(c.id, false));
+                markersById[c.id] = marker;
+            });
+
+            renderLocationList();
+            renderSelectedLocationCard();
+            highlightActivePin();
+        }
+
+        function highlightActivePin() {
+            CHURCHES.forEach(c => {
+                const el = document.getElementById(`pin-el-${c.id}`);
+                if (el) {
+                    if (selectedLocationId === c.id) el.classList.add('active-pin');
+                    else el.classList.remove('active-pin');
+                }
+            });
+        }
+
+        function selectLocation(id, panMap = true) {
+            selectedLocationId = id;
+            highlightActivePin();
+            renderLocationList();
+            renderSelectedLocationCard();
+
+            const marker = markersById[id];
+            if (marker && panMap && map) {
+                const loc = id === 'HQ' ? HQ_LOCATION : getChurchById(id);
+                map.setView([loc.lat, loc.lng], 14, { animate: true });
+                marker.openPopup();
+            }
+        }
+
+        function resetMapView() {
+            if (!map) return;
+            const bounds = L.latLngBounds([
+                [HQ_LOCATION.lat, HQ_LOCATION.lng],
+                ...CHURCHES.map(c => [c.lat, c.lng])
+            ]);
+            map.fitBounds(bounds, { padding: [30, 30] });
+        }
+
+        function copyCoords(lat, lng) {
+            const text = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            navigator.clipboard?.writeText(text).then(() => {
+                alert(`Koordinat disalin: ${text}`);
+            }).catch(() => {
+                prompt('Salin koordinat berikut:', text);
+            });
+        }
+
+        function renderSelectedLocationCard() {
+            const card = document.getElementById('selectedLocationCard');
+            if (selectedLocationId === 'HQ') {
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="inline-block px-2 py-0.5 rounded bg-satpol-goldLight text-satpol-navyDeep text-[10px] font-extrabold uppercase">Posko / Titik Kendali</span>
+                            <h3 class="text-base font-extrabold text-satpol-navy mt-1">${HQ_LOCATION.name}</h3>
+                            <p class="text-xs font-semibold text-satpol-oliveDark">Kap. ${HQ_LOCATION.kapanewon}</p>
+                        </div>
+                        <span class="w-8 h-8 rounded-lg bg-satpol-goldLight text-satpol-navyDeep font-extrabold flex items-center justify-center text-sm border border-slate-900">M</span>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed"><i class="fa-solid fa-location-dot text-satpol-olive mr-1.5"></i>${HQ_LOCATION.address}</p>
+                    <div class="flex items-center justify-between text-xs bg-white px-3 py-2 rounded-lg border border-slate-200">
+                        <span class="font-mono text-slate-700">${HQ_LOCATION.lat.toFixed(6)}, ${HQ_LOCATION.lng.toFixed(6)}</span>
+                        <button onclick="copyCoords(${HQ_LOCATION.lat}, ${HQ_LOCATION.lng})" class="text-satpol-oliveDark hover:underline font-bold cursor-pointer">
+                            <i class="fa-regular fa-copy mr-1"></i>Salin
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-600 italic">${HQ_LOCATION.note}</p>
+                    <a href="${HQ_LOCATION.mapsUrl}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 bg-satpol-navy hover:bg-slate-800 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition">
+                        <i class="fa-solid fa-diamond-turn-right text-satpol-goldLight"></i>
+                        <span>Buka Lokasi Detail di Google Maps</span>
+                    </a>
+                `;
+                return;
             }
 
-            return sorted;
+            const c = getChurchById(selectedLocationId);
+            const sessions = PAM_SCHEDULES.filter(s => s.churchId === c.id);
+            const kamisPers = sessions.filter(s => s.day === 'KAMIS').reduce((a, b) => a + b.personil, 0);
+            const jumatPers = sessions.filter(s => s.day === 'JUMAT').reduce((a, b) => a + b.personil, 0);
+
+            const sessionBadges = sessions.map(s => `
+                <div class="flex items-center justify-between text-xs bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/80">
+                    <div>
+                        <span class="font-bold ${s.day === 'KAMIS' ? 'text-satpol-oliveDark' : 'text-amber-800'}">${s.day === 'KAMIS' ? '24 Des' : '25 Des'}</span>
+                        <span class="text-slate-700 ml-1.5">${s.time}</span>
+                    </div>
+                    <span class="font-extrabold text-satpol-navy bg-slate-100 px-2 py-0.5 rounded">${s.personil} Pers</span>
+                </div>
+            `).join('');
+
+            card.innerHTML = `
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span class="inline-block px-2 py-0.5 rounded bg-satpol-olive text-white text-[10px] font-bold uppercase">Titik Fokus #${c.id} &bull; Kap. ${c.kapanewon}</span>
+                        <h3 class="text-base font-extrabold text-satpol-navy mt-1">${c.fullName}</h3>
+                    </div>
+                    <span class="w-8 h-8 rounded-full bg-satpol-oliveDark text-white border-2 border-satpol-goldLight font-extrabold flex items-center justify-center text-xs shrink-0">${c.id}</span>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed"><i class="fa-solid fa-location-dot text-red-600 mr-1.5"></i>${c.address}</p>
+                <div class="flex items-center justify-between text-xs bg-white px-3 py-2 rounded-lg border border-slate-200">
+                    <span class="font-mono text-slate-700">Lat/Lng: ${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}</span>
+                    <button onclick="copyCoords(${c.lat}, ${c.lng})" class="text-satpol-oliveDark hover:underline font-bold cursor-pointer">
+                        <i class="fa-regular fa-copy mr-1"></i>Salin
+                    </button>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                        <span>Jadwal Pengamanan (${sessions.length} Sesi)</span>
+                        <span>24 Des: ${kamisPers}p | 25 Des: ${jumatPers}p</span>
+                    </div>
+                    <div class="space-y-1 max-h-28 overflow-y-auto pr-0.5">${sessionBadges}</div>
+                </div>
+                <a href="${c.mapsUrl}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 bg-satpol-olive hover:bg-satpol-oliveDark text-white font-bold text-xs py-2.5 px-3 rounded-xl transition shadow-sm">
+                    <i class="fa-solid fa-diamond-turn-right text-satpol-goldLight"></i>
+                    <span>Buka Lokasi Detail di Google Maps</span>
+                </a>
+            `;
+        }
+
+        function renderLocationList() {
+            const list = document.getElementById('locationQuickList');
+            const filteredChurches = CHURCHES.filter(c => selectedKapanewon === 'ALL' || c.kapanewon === selectedKapanewon);
+
+            let html = `
+                <button onclick="selectLocation('HQ', true)" class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 transition cursor-pointer ${selectedLocationId === 'HQ' ? 'bg-amber-50 font-bold' : 'hover:bg-slate-50'}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded bg-satpol-goldLight text-satpol-navyDeep border border-slate-900 font-extrabold text-[11px] flex items-center justify-center shrink-0">M</span>
+                        <div class="truncate">
+                            <div class="text-slate-900 truncate">${HQ_LOCATION.name}</div>
+                            <div class="text-[11px] text-slate-500 truncate">Kap. ${HQ_LOCATION.kapanewon} &bull; Posko Kendali</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-400 text-[10px]"></i>
+                </button>
+            `;
+
+            html += filteredChurches.map(c => {
+                const totPers = PAM_SCHEDULES.filter(s => s.churchId === c.id).reduce((a, b) => a + b.personil, 0);
+                const isActive = selectedLocationId === c.id;
+                return `
+                    <button onclick="selectLocation(${c.id}, true)" class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 transition cursor-pointer ${isActive ? 'bg-satpol-olive/10 font-bold' : 'hover:bg-slate-50'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-6 h-6 rounded-full bg-satpol-oliveDark text-white border border-satpol-goldLight font-extrabold text-[11px] flex items-center justify-center shrink-0">${c.id}</span>
+                            <div class="truncate">
+                                <div class="text-slate-900 truncate">${c.name}</div>
+                                <div class="text-[11px] text-slate-500 truncate">Kap. ${c.kapanewon} &bull; ${c.address}</div>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-satpol-oliveDark bg-satpol-olive/10 px-2 py-0.5 rounded shrink-0">${totPers} Pers</span>
+                    </button>
+                `;
+            }).join('');
+
+            list.innerHTML = html;
         }
 
         // =========================================================================
-        // 4. UPDATE 4 KARTU KPI DINAMIS
-        // =========================================================================
-        function updateKPIs(sessions) {
-            const totalPersonilPam = sessions.reduce((sum, s) => sum + s.personil, 0);
-            const kamisPersonil = sessions
-                .filter(s => s.day === 'Kamis, 24 Desember 2026')
-                .reduce((sum, s) => sum + s.personil, 0);
-            const jumatPersonil = sessions
-                .filter(s => s.day === 'Jumat, 25 Desember 2026')
-                .reduce((sum, s) => sum + s.personil, 0);
-
-            const uniqueChurches = new Set(sessions.map(s => s.church)).size;
-            const uniqueKapanewon = new Set(sessions.map(s => s.kapanewon)).size;
-
-            const totalSesi = sessions.length;
-            const kamisSesi = sessions.filter(s => s.day === 'Kamis, 24 Desember 2026').length;
-            const jumatSesi = sessions.filter(s => s.day === 'Jumat, 25 Desember 2026').length;
-
-            // KPI 1
-            document.getElementById('kpi-pam-personil').textContent = totalPersonilPam;
-            document.getElementById('kpi-pam-sub').innerHTML = `Kamis 24 Des: <strong>${kamisPersonil} Personil</strong> &bull; Jumat 25 Des: <strong>${jumatPersonil} Personil</strong>`;
-
-            // KPI 2
-            document.getElementById('kpi-total-gabungan').textContent = `${totalPersonilPam + 4} Personil`;
-
-            // KPI 3
-            document.getElementById('kpi-gereja-fokus').textContent = uniqueChurches;
-            document.getElementById('kpi-gereja-sub').textContent = `Dari ± 51 Gereja di ${uniqueKapanewon} Kapanewon Kabupaten Bantul`;
-
-            // KPI 4
-            document.getElementById('kpi-total-sesi').textContent = totalSesi;
-            document.getElementById('kpi-sesi-sub').innerHTML = `Kamis 24 Des: <strong>${kamisSesi} Sesi</strong> &bull; Jumat 25 Des: <strong>${jumatSesi} Sesi</strong>`;
-
-            // Badge hasil
-            document.getElementById('resultCountBadge').textContent = `${totalSesi} Sesi • ${totalPersonilPam} Personil PAM`;
-        }
-
-        // =========================================================================
-        // 5. 3 DIAGRAM VISUAL INTERAKTIF (CHART.JS)
+        // 4. DIAGRAM STATISTIK (CHART.JS)
         // =========================================================================
         function initCharts() {
             Chart.defaults.font.family = "'Plus Jakarta Sans', 'Inter', sans-serif";
             Chart.defaults.color = '#475569';
 
-            // Diagram 1: Grouped Bar Chart - Distribusi Personil PAM per Gereja Fokus
-            const ctxGereja = document.getElementById('chartGereja').getContext('2d');
-            new Chart(ctxGereja, {
+            // Diagram 1: Bar Chart Personil per Gereja (Kamis 24 Des vs Jumat 25 Des)
+            const labels = CHURCHES.map(c => c.name.replace(', Bantul', '').replace(', Kasihan', ''));
+            const kamisByChurch = CHURCHES.map(c =>
+                PAM_SCHEDULES.filter(s => s.churchId === c.id && s.day === 'KAMIS').reduce((a, b) => a + b.personil, 0)
+            );
+            const jumatByChurch = CHURCHES.map(c =>
+                PAM_SCHEDULES.filter(s => s.churchId === c.id && s.day === 'JUMAT').reduce((a, b) => a + b.personil, 0)
+            );
+
+            churchChartInstance = new Chart(document.getElementById('churchPersonnelChart').getContext('2d'), {
                 type: 'bar',
                 data: {
-                    labels: [
-                        'Gereja HKTY Ganjuran',
-                        'Gereja St. Yakobus Klodran',
-                        'Gereja St. Theresia Gubug',
-                        'Gereja St. Paulus Pringgolayan',
-                        'Gereja Bopkri Bejen',
-                        'Gereja St. Yusup Padokan',
-                        'Gereja Salib Suci Gn. Sempu',
-                        'Gereja St. Martinus Bangunharjo'
-                    ],
+                    labels,
                     datasets: [
                         {
-                            label: 'Kamis, 24 Desember 2026 (Malam Natal)',
-                            data: [8, 4, 6, 6, 4, 4, 4, 4],
-                            backgroundColor: '#4B5320',
-                            borderRadius: 6
+                            label: 'Kamis, 24 Des 2026 (Total 40 Pers)',
+                            data: kamisByChurch,
+                            backgroundColor: '#3D441B',
+                            borderRadius: 5
                         },
                         {
-                            label: 'Jumat, 25 Desember 2026 (Hari Raya Natal)',
-                            data: [5, 3, 2, 2, 2, 2, 2, 2],
+                            label: 'Jumat, 25 Des 2026 (Total 20 Pers)',
+                            data: jumatByChurch,
                             backgroundColor: '#EAB308',
-                            borderRadius: 6
+                            borderRadius: 5
                         }
                     ]
                 },
@@ -921,83 +904,63 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#0F172A',
-                            padding: 12,
-                            callbacks: {
-                                label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y} Personil`,
-                                afterBody: (items) => {
-                                    const idx = items[0].dataIndex;
-                                    const totals = [13, 7, 8, 8, 6, 6, 6, 6];
-                                    return ` Total 2 Hari: ${totals[idx]} Personil`;
-                                }
-                            }
-                        }
+                        legend: {
+                            position: 'bottom',
+                            labels: { usePointStyle: true, padding: 14, font: { size: 11, weight: '600' } }
+                        },
+                        tooltip: { backgroundColor: '#0F172A', padding: 10 }
                     },
                     scales: {
                         y: {
                             beginAtZero: true,
-                            ticks: { stepSize: 2, precision: 0 },
+                            ticks: { stepSize: 1 },
                             grid: { color: '#E2E8F0' },
-                            title: { display: true, text: 'Jumlah Personil PAM', font: { size: 11, weight: '600' } }
+                            title: { display: true, text: 'Jumlah Personil', font: { size: 11, weight: '600' } }
                         },
                         x: {
                             grid: { display: false },
-                            ticks: { font: { size: 11, weight: '600' } }
+                            ticks: { font: { size: 10, weight: '600' } }
                         }
                     }
                 }
             });
 
-            // Diagram 2: Doughnut Chart - Proporsi Kekuatan Personil per Kapanewon
-            const ctxKapanewon = document.getElementById('chartKapanewon').getContext('2d');
-            new Chart(ctxKapanewon, {
+            // Diagram 2: Doughnut Chart Proporsi Personil per Kapanewon
+            const kapList = ['Bambanglipuro', 'Bantul', 'Kasihan', 'Sedayu', 'Sewon', 'Banguntapan', 'Jetis'];
+            const kapVals = kapList.map(k => {
+                const churchIds = CHURCHES.filter(c => c.kapanewon === k).map(c => c.id);
+                return PAM_SCHEDULES.filter(s => churchIds.includes(s.churchId)).reduce((a, b) => a + b.personil, 0);
+            });
+
+            kapanewonChartInstance = new Chart(document.getElementById('kapanewonChart').getContext('2d'), {
                 type: 'doughnut',
                 data: {
-                    labels: [
-                        'Bambanglipuro (13 Pers)',
-                        'Bantul (13 Pers)',
-                        'Kasihan (12 Pers)',
-                        'Sedayu (8 Pers)',
-                        'Banguntapan (8 Pers)',
-                        'Sewon (6 Pers)'
-                    ],
+                    labels: kapList.map(k => `Kap. ${k}`),
                     datasets: [{
-                        data: [13, 13, 12, 8, 8, 6],
-                        backgroundColor: [
-                            '#4B5320',
-                            '#0F172A',
-                            '#EAB308',
-                            '#0D9488',
-                            '#2563EB',
-                            '#D97706'
-                        ],
-                        borderWidth: 2,
-                        borderColor: '#FFFFFF'
+                        data: kapVals,
+                        backgroundColor: ['#3D441B', '#EAB308', '#1E293B', '#0D9488', '#65702B', '#D97706', '#475569'],
+                        borderWidth: 3,
+                        borderColor: '#ffffff',
+                        hoverOffset: 8
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '58%',
+                    cutout: '60%',
                     plugins: {
                         legend: {
-                            position: 'right',
-                            labels: {
-                                usePointStyle: true,
-                                padding: 12,
-                                font: { size: 11, weight: '600' }
-                            }
+                            position: 'bottom',
+                            labels: { usePointStyle: true, padding: 12, font: { size: 11, weight: '600' } }
                         },
                         tooltip: {
                             backgroundColor: '#0F172A',
-                            padding: 12,
+                            padding: 10,
                             callbacks: {
                                 label: (ctx) => {
-                                    const val = ctx.parsed;
-                                    const pct = ((val / 60) * 100).toFixed(1);
-                                    return ` ${val} Personil (${pct}% dari 60 Pers)`;
+                                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                    const pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
+                                    return ` ${ctx.label}: ${ctx.parsed} Personil (${pct}%)`;
                                 }
                             }
                         }
@@ -1005,22 +968,21 @@
                 }
             });
 
-            // Diagram 3: Horizontal Bar Chart - Rekapitulasi Plot Personil Berdasarkan Hari & Tugas
-            const ctxRekap = document.getElementById('chartRekapTugas').getContext('2d');
-            new Chart(ctxRekap, {
+            // Diagram 3: Komposisi Kekuatan Personil Operasi
+            compositionChartInstance = new Chart(document.getElementById('compositionChart').getContext('2d'), {
                 type: 'bar',
                 data: {
                     labels: [
-                        'Kamis, 24 Des 2026 (PAM Gereja - 11 Sesi)',
-                        'Jumat, 25 Des 2026 (PAM Gereja - 9 Sesi)',
-                        'Pengawalan Pejabat Monitoring Natal 2026',
-                        'Total Gabungan Personil Satpol PP'
+                        'PAM Gereja — Kamis, 24 Des 2026',
+                        'PAM Gereja — Jumat, 25 Des 2026',
+                        'Pengawalan Pejabat Monitoring Natal 2026'
                     ],
                     datasets: [{
                         label: 'Jumlah Personil',
-                        data: [40, 20, 4, 64],
-                        backgroundColor: ['#4B5320', '#EAB308', '#2563EB', '#0F172A'],
-                        borderRadius: 6
+                        data: [40, 20, 4],
+                        backgroundColor: ['#3D441B', '#EAB308', '#1E293B'],
+                        borderRadius: 8,
+                        barPercentage: 0.5
                     }]
                 },
                 options: {
@@ -1031,18 +993,17 @@
                         legend: { display: false },
                         tooltip: {
                             backgroundColor: '#0F172A',
-                            padding: 12,
+                            padding: 10,
                             callbacks: {
-                                label: (ctx) => ` Kekuatan: ${ctx.parsed.x} Personil Satpol PP`
+                                label: (ctx) => ` ${ctx.parsed} Personil`
                             }
                         }
                     },
                     scales: {
                         x: {
                             beginAtZero: true,
-                            max: 70,
                             grid: { color: '#E2E8F0' },
-                            title: { display: true, text: 'Jumlah Personil Satpol PP', font: { size: 11, weight: '600' } }
+                            title: { display: true, text: 'Jumlah Personil', font: { size: 11, weight: '600' } }
                         },
                         y: {
                             grid: { display: false },
@@ -1054,146 +1015,141 @@
         }
 
         // =========================================================================
-        // 6. RENDER JADWAL LENGKAP (MODE TABEL & MODE KARTU)
+        // 5. UPDATE KPI & RENDER JADWAL (TABEL / KARTU)
         // =========================================================================
-        function renderSchedule(sessions) {
-            const container = document.getElementById('scheduleContainer');
+        function updateAll() {
+            const filtered = getFilteredSchedules();
+            const totalPers = filtered.reduce((acc, s) => acc + s.personil, 0);
+            const kamisPers = filtered.filter(s => s.day === 'KAMIS').reduce((acc, s) => acc + s.personil, 0);
+            const jumatPers = filtered.filter(s => s.day === 'JUMAT').reduce((acc, s) => acc + s.personil, 0);
+            const kamisSesi = filtered.filter(s => s.day === 'KAMIS').length;
+            const jumatSesi = filtered.filter(s => s.day === 'JUMAT').length;
+            const uniqueChurches = new Set(filtered.map(s => s.churchId)).size;
 
-            if (sessions.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-12 text-slate-500">
-                        <i class="fa-solid fa-church text-4xl mb-3 text-slate-300"></i>
-                        <p class="font-bold text-slate-700">Tidak ada jadwal pengamanan yang sesuai dengan filter atau pencarian Anda.</p>
-                        <p class="text-xs mt-1">Silakan ubah pilihan hari, kapanewon, atau kata kunci pencarian.</p>
-                    </div>
-                `;
+            const isUnfiltered = selectedDay === 'ALL' && selectedKapanewon === 'ALL' && !searchTerm;
+            const kawalPers = isUnfiltered ? 4 : 0;
+
+            document.getElementById('kpi-pam-pers').textContent = totalPers;
+            document.getElementById('kpi-pam-sub').textContent = `24 Des: ${kamisPers} Pers \u2022 25 Des: ${jumatPers} Pers`;
+            document.getElementById('kpi-total-kekuatan').textContent = totalPers + kawalPers;
+            document.getElementById('kpi-gereja-count').textContent = uniqueChurches;
+            document.getElementById('kpi-sesi-count').textContent = filtered.length;
+            document.getElementById('kpi-sesi-sub').textContent = `Kamis: ${kamisSesi} Sesi \u2022 Jumat: ${jumatSesi} Sesi`;
+
+            const dayText = selectedDay === 'ALL' ? 'Kamis, 24 Des & Jumat, 25 Des 2026' : (selectedDay === 'KAMIS' ? 'Kamis, 24 Desember 2026' : 'Jumat, 25 Desember 2026');
+            const kapText = selectedKapanewon === 'ALL' ? 'Semua Kapanewon' : `Kap. ${selectedKapanewon}`;
+            document.getElementById('activeFilterLabel').textContent = `${dayText} \u2022 ${kapText}`;
+
+            renderLocationList();
+            renderScheduleView(filtered);
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            document.getElementById('btnViewTable').className = `view-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 cursor-pointer ${mode === 'TABLE' ? 'tab-active' : 'bg-white hover:bg-slate-100 text-slate-700'}`;
+            document.getElementById('btnViewCard').className = `view-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 cursor-pointer ${mode === 'CARD' ? 'tab-active' : 'bg-white hover:bg-slate-100 text-slate-700'}`;
+            renderScheduleView(getFilteredSchedules());
+        }
+
+        function renderScheduleView(rows) {
+            const container = document.getElementById('scheduleContainer');
+            if (!rows.length) {
+                container.innerHTML = `<div class="text-center py-10 text-slate-500 text-sm">Tidak ada jadwal pengamanan yang sesuai dengan filter.</div>`;
                 return;
             }
 
-            const totalPersonilFiltered = sessions.reduce((acc, s) => acc + s.personil, 0);
-            const kamisPersonilFiltered = sessions.filter(s => s.dayOrder === 1).reduce((acc, s) => acc + s.personil, 0);
-            const jumatPersonilFiltered = sessions.filter(s => s.dayOrder === 2).reduce((acc, s) => acc + s.personil, 0);
-
             if (viewMode === 'TABLE') {
-                const rowsHtml = sessions.map((item, idx) => {
-                    const isKamis = item.dayOrder === 1;
+                const bodyHtml = rows.map((r, idx) => {
+                    const c = getChurchById(r.churchId);
+                    const badgeClass = r.day === 'KAMIS'
+                        ? 'bg-satpol-olive/15 text-satpol-oliveDark border-satpol-olive/30'
+                        : 'bg-amber-100 text-amber-900 border-amber-300';
                     return `
-                        <tr class="hover:bg-slate-50/90 transition">
-                            <td class="px-4 py-3.5 text-center font-extrabold text-xs text-slate-500">${idx + 1}</td>
-                            <td class="px-4 py-3.5 whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-extrabold ${isKamis ? 'bg-satpol-olive text-white' : 'bg-amber-100 text-amber-950 border border-amber-300'}">
-                                    <i class="fa-regular fa-calendar"></i> ${item.day}
-                                </span>
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="px-4 py-3 text-xs font-semibold text-slate-500">${idx + 1}</td>
+                            <td class="px-4 py-3 text-xs">
+                                <span class="inline-block px-2.5 py-1 rounded-full font-bold border ${badgeClass}">${r.dayLabel}</span>
                             </td>
-                            <td class="px-4 py-3.5">
-                                <div class="font-extrabold text-slate-900 text-xs sm:text-sm">${item.church}</div>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 mt-0.5">
-                                    <i class="fa-solid fa-location-dot text-satpol-olive"></i> Kapanewon ${item.kapanewon}
-                                </span>
+                            <td class="px-4 py-3">
+                                <div class="font-bold text-slate-900 text-sm">${c.fullName}</div>
+                                <div class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-red-500 mr-1"></i>${c.address}</div>
+                                <div class="mt-1.5 flex flex-wrap items-center gap-2 no-print">
+                                    <button onclick="selectLocation(${c.id}, true); document.getElementById('natalMap').scrollIntoView({behavior:'smooth', block:'center'});" class="text-[11px] font-bold text-satpol-oliveDark hover:underline cursor-pointer">
+                                        <i class="fa-solid fa-map-pin mr-1"></i>Lihat di Peta
+                                    </button>
+                                    <span class="text-slate-300">|</span>
+                                    <a href="${c.mapsUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-blue-700 hover:underline">
+                                        <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Google Maps
+                                    </a>
+                                </div>
                             </td>
-                            <td class="px-4 py-3.5 whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800">
-                                    <i class="fa-regular fa-clock text-satpol-olive"></i> ${item.timeText}
-                                </span>
-                            </td>
-                            <td class="px-4 py-3.5 text-center whitespace-nowrap">
-                                <span class="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-extrabold ${item.personil >= 4 ? 'bg-satpol-navy text-satpol-goldLight' : 'bg-teal-50 text-teal-900 border border-teal-200'}">
-                                    ${item.personil} Personil
-                                </span>
-                            </td>
+                            <td class="px-4 py-3 text-center text-xs sm:text-sm font-semibold text-slate-800 whitespace-nowrap">${r.time}</td>
+                            <td class="px-4 py-3 text-center font-extrabold text-satpol-navy whitespace-nowrap">${r.personil}</td>
                         </tr>
                     `;
                 }).join('');
 
+                const totPers = rows.reduce((a, b) => a + b.personil, 0);
                 container.innerHTML = `
-                    <div class="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
-                                <thead class="bg-satpol-navyDeep text-white text-[11px] uppercase font-bold tracking-wider">
-                                    <tr>
-                                        <th class="px-4 py-3.5 text-center w-14">No</th>
-                                        <th class="px-4 py-3.5">Hari / Tanggal</th>
-                                        <th class="px-4 py-3.5">Tempat (Gereja Fokus) &amp; Wilayah</th>
-                                        <th class="px-4 py-3.5">Waktu Pengamanan</th>
-                                        <th class="px-4 py-3.5 text-center">Jumlah Personil PAM</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-200 bg-white">
-                                    ${rowsHtml}
-                                </tbody>
-                                <tfoot class="bg-slate-100 border-t-2 border-slate-300 text-xs font-extrabold text-satpol-navy">
-                                    <tr>
-                                        <td colspan="3" class="px-4 py-3.5">
-                                            REKAPITULASI PLOT PENGAMANAN GEREJA (${sessions.length} Sesi Tugas Terfilter)
-                                        </td>
-                                        <td class="px-4 py-3.5 text-slate-600 font-bold">
-                                            24 Des: ${kamisPersonilFiltered} Pers &bull; 25 Des: ${jumatPersonilFiltered} Pers
-                                        </td>
-                                        <td class="px-4 py-3.5 text-center text-sm text-satpol-oliveDark">
-                                            ${totalPersonilFiltered} Personil
-                                        </td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-satpol-oliveDark text-white text-xs uppercase font-bold">
+                                <tr>
+                                    <th class="px-4 py-3">No</th>
+                                    <th class="px-4 py-3">Hari / Tanggal</th>
+                                    <th class="px-4 py-3">Tempat &amp; Detail Lokasi Maps</th>
+                                    <th class="px-4 py-3 text-center">Waktu</th>
+                                    <th class="px-4 py-3 text-center">Jumlah Personil PAM</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 bg-white">${bodyHtml}</tbody>
+                            <tfoot class="bg-slate-100 font-extrabold text-satpol-navy border-t-2 border-slate-300">
+                                <tr>
+                                    <td colspan="4" class="px-4 py-3 text-xs uppercase tracking-wider">TOTAL PERSONIL PAM (SESUAI FILTER: ${rows.length} SESI)</td>
+                                    <td class="px-4 py-3 text-center text-satpol-oliveDark">${totPers} PERSONIL</td>
+                                </tr>
+                            </tfoot>
+                        </table>
                     </div>
                 `;
             } else {
-                // MODE KARTU
-                const cardsHtml = sessions.map((item, idx) => {
-                    const isKamis = item.dayOrder === 1;
+                const cardsHtml = rows.map((r, idx) => {
+                    const c = getChurchById(r.churchId);
+                    const badgeClass = r.day === 'KAMIS'
+                        ? 'bg-satpol-olive text-white'
+                        : 'bg-satpol-goldLight text-satpol-navyDeep';
                     return `
-                        <div class="bg-slate-50/70 hover:bg-white rounded-xl p-4 border border-slate-200 border-l-4 ${isKamis ? 'border-l-satpol-olive' : 'border-l-satpol-goldLight'} shadow-2xs transition flex flex-col justify-between gap-3">
-                            <div>
-                                <div class="flex items-center justify-between gap-2 mb-2">
-                                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold ${isKamis ? 'bg-satpol-olive text-white' : 'bg-amber-100 text-amber-950 border border-amber-300'}">
-                                        ${item.dayShort}
-                                    </span>
-                                    <span class="text-xs font-extrabold text-slate-400">#${idx + 1}</span>
+                        <div class="border border-slate-200 rounded-xl p-4 bg-white hover:border-satpol-olive transition flex flex-col justify-between gap-3">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">${r.dayLabel}</span>
+                                    <span class="text-xs font-extrabold text-satpol-navy bg-slate-100 px-2.5 py-1 rounded-lg">${r.personil} Personil PAM</span>
                                 </div>
-                                <h4 class="font-extrabold text-slate-900 text-sm leading-snug">${item.church}</h4>
-                                <p class="text-xs font-semibold text-slate-500 mt-1">
-                                    <i class="fa-solid fa-location-dot text-satpol-olive mr-1"></i> Kapanewon ${item.kapanewon}
-                                </p>
+                                <h4 class="font-bold text-slate-900 text-sm">#${idx + 1} &bull; ${c.fullName}</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed"><i class="fa-solid fa-location-dot text-red-500 mr-1"></i>${c.address}</p>
                             </div>
-                            <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-slate-700">
-                                    <i class="fa-regular fa-clock text-satpol-olive mr-1"></i> ${item.timeText}
-                                </span>
-                                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${item.personil >= 4 ? 'bg-satpol-navy text-satpol-goldLight' : 'bg-teal-50 text-teal-900 border border-teal-200'}">
-                                    ${item.personil} Personil
-                                </span>
+                            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                                <span class="font-bold text-slate-800"><i class="fa-regular fa-clock text-satpol-olive mr-1"></i>${r.time}</span>
+                                <div class="flex items-center gap-2 no-print">
+                                    <button onclick="selectLocation(${c.id}, true); document.getElementById('natalMap').scrollIntoView({behavior:'smooth', block:'center'});" class="text-satpol-oliveDark font-bold hover:underline cursor-pointer">Peta</button>
+                                    <a href="${c.mapsUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-bold hover:underline">Maps</a>
+                                </div>
                             </div>
                         </div>
                     `;
                 }).join('');
-
-                container.innerHTML = `
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        ${cardsHtml}
-                    </div>
-                    <div class="mt-5 p-4 rounded-xl bg-slate-100 border border-slate-300 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-satpol-navy">
-                        <span>REKAPITULASI PLOT PENGAMANAN GEREJA (${sessions.length} Sesi Tugas Terfilter)</span>
-                        <span class="text-sm text-satpol-oliveDark">Total: ${totalPersonilFiltered} Personil PAM (24 Des: ${kamisPersonilFiltered} | 25 Des: ${jumatPersonilFiltered})</span>
-                    </div>
-                `;
+                container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${cardsHtml}</div>`;
             }
         }
 
         // =========================================================================
-        // 7. MASTER REFRESH & EVENT LISTENERS
+        // 6. INISIALISASI & EVENT LISTENERS
         // =========================================================================
-        function refreshDashboard() {
-            const sessions = getFilteredAndSortedSessions();
-            updateKPIs(sessions);
-            renderSchedule(sessions);
-        }
-
         document.addEventListener('DOMContentLoaded', () => {
+            initMap();
             initCharts();
-            refreshDashboard();
+            updateAll();
 
-            // Filter Hari/Tanggal
             document.querySelectorAll('.day-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.day-btn').forEach(b => {
@@ -1202,46 +1158,19 @@
                     });
                     btn.classList.add('tab-active');
                     btn.classList.remove('bg-slate-50', 'text-slate-700');
-
                     selectedDay = btn.getAttribute('data-day');
-                    refreshDashboard();
+                    updateAll();
                 });
             });
 
-            // Filter Kapanewon / Wilayah
-            document.querySelectorAll('.wilayah-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('.wilayah-btn').forEach(b => {
-                        b.classList.remove('tab-active');
-                        b.classList.add('bg-slate-50', 'text-slate-700');
-                    });
-                    btn.classList.add('tab-active');
-                    btn.classList.remove('bg-slate-50', 'text-slate-700');
-
-                    selectedWilayah = btn.getAttribute('data-wilayah');
-                    refreshDashboard();
-                });
+            document.getElementById('kapanewonFilter').addEventListener('change', (e) => {
+                selectedKapanewon = e.target.value;
+                updateAll();
             });
 
-            // Filter Urutan Waktu
-            document.querySelectorAll('.sort-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('.sort-btn').forEach(b => {
-                        b.classList.remove('tab-active');
-                        b.classList.add('bg-slate-50', 'text-slate-700');
-                    });
-                    btn.classList.add('tab-active');
-                    btn.classList.remove('bg-slate-50', 'text-slate-700');
-
-                    sortMode = btn.getAttribute('data-sort');
-                    refreshDashboard();
-                });
-            });
-
-            // Pencarian Cepat
-            document.getElementById('searchInput').addEventListener('input', (e) => {
-                searchQuery = e.target.value;
-                refreshDashboard();
+            document.getElementById('scheduleSearch').addEventListener('input', (e) => {
+                searchTerm = e.target.value;
+                updateAll();
             });
         });
     </script>
