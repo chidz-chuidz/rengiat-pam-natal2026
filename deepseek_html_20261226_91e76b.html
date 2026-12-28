@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pemetaan 3D Komplek Bantul + Jalan Internal (Radius 200m)</title>
+<title>Pemetaan 3D Komplek Parasamya Bantul (Akurat + Radius 200m)</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
@@ -54,14 +54,19 @@
     border-color: rgba(74,222,128,0.65);
     text-shadow: 0 0 8px rgba(74,222,128,0.8);
   }
+  .label.red {
+    border-color: rgba(248,113,113,0.75);
+    text-shadow: 0 0 8px rgba(248,113,113,0.85);
+  }
 </style>
 </head>
 <body>
 
 <div id="hud">
-  <h1>Komplek Pemerintah Bantul · 3D Map</h1>
-  <p>7°53'12.97"S 110°19'39.25"E · Elevasi ±44 m</p>
-  <p>Poligon: <span class="stat">15.174,9 m²</span> · Keliling <span class="stat">508,07 m</span> · Radius <span class="stat">200 m</span></p>
+  <h1>Komplek Parasamya Bantul · 3D Map</h1>
+  <p>7°53'11.42"S 110°19'40.43"E · Elevasi 42–46,36 m</p>
+  <p>Inti: <span class="stat">14.521,58 m²</span> (489,43 m) · +Alun-Alun: <span class="stat">24.220,76 m²</span> (684,1 m)</p>
+  <p>Barat: Pintu Masuk · Timur: Keluar/Opsional & Kedaruratan</p>
 </div>
 
 <div id="panel">
@@ -107,17 +112,17 @@ document.body.appendChild(labelRenderer.domElement);
 /* ================= SCENE & CAMERA ================= */
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x070b14);
-scene.fog = new THREE.Fog(0x070b14, 240, 620);
+scene.fog = new THREE.Fog(0x070b14, 250, 650);
 
-const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.5, 1500);
-camera.position.set(185, 165, 195);
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.5, 1600);
+camera.position.set(140, 150, 210);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(15, 4, 0);
+controls.target.set(0, 4, 10);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.autoRotate = true;
-controls.autoRotateSpeed = 0.45;
+controls.autoRotateSpeed = 0.42;
 controls.minDistance = 45;
 controls.maxDistance = 560;
 controls.maxPolarAngle = Math.PI * 0.488;
@@ -126,20 +131,20 @@ controls.maxPolarAngle = Math.PI * 0.488;
 scene.add(new THREE.HemisphereLight(0x9cc8ff, 0x0b1324, 1.0));
 
 const sun = new THREE.DirectionalLight(0xfff1dd, 2.3);
-sun.position.set(130, 210, 110);
+sun.position.set(140, 220, 130);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -220;
-sun.shadow.camera.right = 220;
-sun.shadow.camera.top = 220;
-sun.shadow.camera.bottom = -220;
+sun.shadow.camera.left = -230;
+sun.shadow.camera.right = 230;
+sun.shadow.camera.top = 230;
+sun.shadow.camera.bottom = -230;
 sun.shadow.camera.near = 10;
-sun.shadow.camera.far = 600;
+sun.shadow.camera.far = 650;
 sun.shadow.bias = -0.0004;
 scene.add(sun);
 
 const rim = new THREE.DirectionalLight(0x3b82f6, 0.65);
-rim.position.set(-140, 70, -120);
+rim.position.set(-140, 80, -140);
 scene.add(rim);
 
 /* ================= LABEL HELPER ================= */
@@ -156,7 +161,7 @@ function addStaticLabel(text, x, y, z, cls = '') {
 
 /* ================= GROUND & RADIUS 200m ================= */
 const ground = new THREE.Mesh(
-  new THREE.CircleGeometry(360, 96),
+  new THREE.CircleGeometry(380, 96),
   new THREE.MeshStandardMaterial({ color: 0x0b1322, roughness: 0.96, metalness: 0.1 })
 );
 ground.rotation.x = -Math.PI / 2;
@@ -169,49 +174,61 @@ const r200Ring = new THREE.Mesh(
   new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
 );
 r200Ring.rotation.x = -Math.PI / 2;
-r200Ring.position.y = 0.25;
+r200Ring.position.set(0, 0.25, 15);
 scene.add(r200Ring);
 
 [100, 150].forEach(r => {
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(r - 0.25, r, 128),
-    new THREE.MeshBasicMaterial({ color: 0x1e5c8a, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+    new THREE.MeshBasicMaterial({ color: 0x1e5c8a, side: THREE.DoubleSide, transparent: true, opacity: 0.42 })
   );
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.2;
+  ring.position.set(0, 0.2, 15);
   scene.add(ring);
 });
 
-const grid = new THREE.GridHelper(400, 80, 0x16324f, 0x0e2036);
-grid.position.y = 0.05;
+const grid = new THREE.GridHelper(420, 84, 0x16324f, 0x0e2036);
+grid.position.set(0, 0.05, 15);
 grid.material.transparent = true;
 grid.material.opacity = 0.35;
 scene.add(grid);
 
-/* ================= POLIGON KOMPLEK (158 x 96 m) ================= */
-const COMPLEX_W = 158;
-const COMPLEX_D = 96;
+/* ================= POLIGON KOMPLEK INTI (92 x 148 m) ================= */
+// Pusat komplek: x=0, z=-25 (Utara: -99, Selatan: +49)
+const COMPLEX_W = 92;
+const COMPLEX_D = 148;
+const COMPLEX_CZ = -25;
 
 const complexFloor = new THREE.Mesh(
   new THREE.PlaneGeometry(COMPLEX_W, COMPLEX_D),
   new THREE.MeshStandardMaterial({ color: 0x131f33, roughness: 0.85, metalness: 0.15 })
 );
 complexFloor.rotation.x = -Math.PI / 2;
-complexFloor.position.y = 0.12;
+complexFloor.position.set(0, 0.12, COMPLEX_CZ);
 complexFloor.receiveShadow = true;
 scene.add(complexFloor);
 
 const borderPts = [
-  new THREE.Vector3(-COMPLEX_W/2, 0.35, -COMPLEX_D/2),
-  new THREE.Vector3( COMPLEX_W/2, 0.35, -COMPLEX_D/2),
-  new THREE.Vector3( COMPLEX_W/2, 0.35,  COMPLEX_D/2),
-  new THREE.Vector3(-COMPLEX_W/2, 0.35,  COMPLEX_D/2),
-  new THREE.Vector3(-COMPLEX_W/2, 0.35, -COMPLEX_D/2)
+  new THREE.Vector3(-COMPLEX_W/2, 0.35, COMPLEX_CZ - COMPLEX_D/2),
+  new THREE.Vector3( COMPLEX_W/2, 0.35, COMPLEX_CZ - COMPLEX_D/2),
+  new THREE.Vector3( COMPLEX_W/2, 0.35, COMPLEX_CZ + COMPLEX_D/2),
+  new THREE.Vector3(-COMPLEX_W/2, 0.35, COMPLEX_CZ + COMPLEX_D/2),
+  new THREE.Vector3(-COMPLEX_W/2, 0.35, COMPLEX_CZ - COMPLEX_D/2)
 ];
 scene.add(new THREE.Line(
   new THREE.BufferGeometry().setFromPoints(borderPts),
   new THREE.LineBasicMaterial({ color: 0xfacc15 })
 ));
+
+// Area Alun-Alun Paseban (56 x 56 m di Selatan, z=82)
+const pasebanFloor = new THREE.Mesh(
+  new THREE.PlaneGeometry(60, 60),
+  new THREE.MeshStandardMaterial({ color: 0x1a2638, roughness: 0.9 })
+);
+pasebanFloor.rotation.x = -Math.PI / 2;
+pasebanFloor.position.set(0, 0.11, 82);
+pasebanFloor.receiveShadow = true;
+scene.add(pasebanFloor);
 
 /* ================= ATAP LIMASAN / JOGLO ================= */
 function hipRoofGeometry(w, d, h, ridgeRatio = 0.45) {
@@ -246,26 +263,32 @@ function hipRoofGeometry(w, d, h, ridgeRatio = 0.45) {
   return geo;
 }
 
-/* ================= BANGUNAN KOMPLEK ================= */
+/* ================= MATERIAL BANGUNAN ================= */
 const wallMatNormal = new THREE.MeshStandardMaterial({
   color: 0xdfe6ee, roughness: 0.72, metalness: 0.08
+});
+const wallMatWhite = new THREE.MeshStandardMaterial({
+  color: 0xf5f7fa, roughness: 0.65, metalness: 0.05
 });
 const roofMatNormal = new THREE.MeshStandardMaterial({
   color: 0x96543c, roughness: 0.62, metalness: 0.12,
   flatShading: true, emissive: 0x3a170c, emissiveIntensity: 0.12
 });
 const roofMatJoglo = new THREE.MeshStandardMaterial({
-  color: 0x7d4330, roughness: 0.58, metalness: 0.15,
-  flatShading: true, emissive: 0x3b140a, emissiveIntensity: 0.16
+  color: 0x3d3532, roughness: 0.58, metalness: 0.15,
+  flatShading: true, emissive: 0x221713, emissiveIntensity: 0.18
+});
+const roofMatFlatWhite = new THREE.MeshStandardMaterial({
+  color: 0xe2e8f0, roughness: 0.8, metalness: 0.05
 });
 
 const allBuildings = [];
 
-function createBuilding({ name, x, z, w, d, h, roofH = null, style = 'limasan', labelClass = '' }) {
+function createBuilding({ name, x, z, w, d, h, roofH = null, style = 'limasan', labelClass = '', wallColor = null }) {
   const group = new THREE.Group();
   group.position.set(x, 0, z);
 
-  const wallMat = wallMatNormal.clone();
+  const wallMat = (wallColor === 'white' ? wallMatWhite : wallMatNormal).clone();
   const wallGeo = new THREE.BoxGeometry(w, h, d);
   wallGeo.translate(0, h / 2, 0);
   const wall = new THREE.Mesh(wallGeo, wallMat);
@@ -274,31 +297,63 @@ function createBuilding({ name, x, z, w, d, h, roofH = null, style = 'limasan', 
   group.add(wall);
 
   const rh = roofH ?? Math.max(3.2, Math.min(w, d) * 0.24);
-  const roofMat = (style === 'joglo' ? roofMatJoglo : roofMatNormal).clone();
-  const roofGeo = hipRoofGeometry(w + 1.6, d + 1.6, rh, style === 'joglo' ? 0.32 : 0.45);
-  roofGeo.translate(0, h, 0);
-  const roof = new THREE.Mesh(roofGeo, roofMat);
-  roof.castShadow = true;
-  roof.receiveShadow = true;
-  group.add(roof);
+  const roofMat = (
+    style === 'joglo' || style === 'joglo_complex'
+      ? roofMatJoglo
+      : style === 'flat'
+        ? roofMatFlatWhite
+        : roofMatNormal
+  ).clone();
 
-  if (style === 'joglo') {
-    const topH = rh * 0.85;
-    const topGeo = hipRoofGeometry(w * 0.48, d * 0.48, topH, 0.22);
-    topGeo.translate(0, h + rh * 0.78, 0);
-    const topRoof = new THREE.Mesh(topGeo, roofMat.clone());
-    topRoof.castShadow = true;
-    group.add(topRoof);
+  let roof;
+  if (style === 'flat') {
+    const roofGeo = new THREE.BoxGeometry(w + 0.6, rh || 0.6, d + 0.6);
+    roofGeo.translate(0, (rh || 0.6) / 2, 0);
+    roof = new THREE.Mesh(roofGeo, roofMat);
+    roof.position.y = h;
+    roof.castShadow = true;
+    roof.receiveShadow = true;
+    group.add(roof);
+  } else {
+    const roofGeo = hipRoofGeometry(w + 1.6, d + 1.6, rh, style.startsWith('joglo') ? 0.32 : 0.45);
+    roofGeo.translate(0, h, 0);
+    roof = new THREE.Mesh(roofGeo, roofMat);
+    roof.castShadow = true;
+    roof.receiveShadow = true;
+    group.add(roof);
 
-    const serambiMat = wallMat.clone();
-    serambiMat.color.setHex(0xcfd6de);
-    const serambi = new THREE.Mesh(
-      new THREE.BoxGeometry(w * 1.18, 0.55, d * 1.18),
-      serambiMat
-    );
-    serambi.position.y = h * 0.42;
-    serambi.castShadow = true;
-    group.add(serambi);
+    if (style === 'joglo') {
+      const topH = rh * 0.85;
+      const topGeo = hipRoofGeometry(w * 0.48, d * 0.48, topH, 0.22);
+      topGeo.translate(0, h + rh * 0.78, 0);
+      const topRoof = new THREE.Mesh(topGeo, roofMat.clone());
+      topRoof.castShadow = true;
+      group.add(topRoof);
+
+      const serambiMat = wallMat.clone();
+      serambiMat.color.setHex(0xcfd6de);
+      const serambi = new THREE.Mesh(
+        new THREE.BoxGeometry(w * 1.12, 0.55, d * 1.12),
+        serambiMat
+      );
+      serambi.position.y = h * 0.42;
+      serambi.castShadow = true;
+      group.add(serambi);
+    } else if (style === 'joglo_complex') {
+      // Atap joglo bertingkat dengan sayap silang (Gedung Induk Utara)
+      const topH = rh * 0.82;
+      const topGeo = hipRoofGeometry(w * 0.55, d * 0.55, topH, 0.25);
+      topGeo.translate(0, h + rh * 0.75, 0);
+      const topRoof = new THREE.Mesh(topGeo, roofMat.clone());
+      topRoof.castShadow = true;
+      group.add(topRoof);
+
+      const wingGeo = hipRoofGeometry(w * 0.88, d * 0.45, rh * 0.65, 0.5);
+      wingGeo.translate(0, h + rh * 0.35, 0);
+      const wing = new THREE.Mesh(wingGeo, roofMat.clone());
+      wing.castShadow = true;
+      group.add(wing);
+    }
   }
 
   const edges = new THREE.LineSegments(
@@ -317,7 +372,7 @@ function createBuilding({ name, x, z, w, d, h, roofH = null, style = 'limasan', 
     div.textContent = name;
     div.style.opacity = '0';
     const labelObj = new CSS2DObject(div);
-    labelObj.position.set(x, h + rh + 5.5, z);
+    labelObj.position.set(x, h + rh + 5.0, z);
     scene.add(labelObj);
     labelEl = div;
     allLabels.push({ el: div, obj: labelObj });
@@ -333,53 +388,239 @@ function createBuilding({ name, x, z, w, d, h, roofH = null, style = 'limasan', 
   return item;
 }
 
-/* Koordinat mengikuti tata letak citra satelit */
-createBuilding({ name: 'Gedung Bappeda', x: -45, z: -34, w: 40, d: 17, h: 7.2 });
-createBuilding({ name: 'Gedung Parasamya Sayap Timur', x: 4, z: -35, w: 35, d: 17, h: 7.5 });
-createBuilding({ name: 'Gedung Induk', x: -55, z: -5, w: 34, d: 30, h: 11.5, roofH: 6.5 });
-createBuilding({ name: '', x: -31, z: -7, w: 11, d: 15, h: 8.2, roofH: 4.2, style: 'joglo' });
-createBuilding({ name: 'Pendopo Parasamya', x: 0, z: -6, w: 31, d: 22, h: 9.2, roofH: 6.8, style: 'joglo' });
-createBuilding({ name: 'Gedung Parasamya Sayap Barat', x: -52, z: 33, w: 45, d: 18, h: 7.2 });
-createBuilding({ name: 'Gedung DisKominfo & DPKPAD', x: 2, z: 34, w: 39, d: 18, h: 7.5 });
-createBuilding({ name: 'Pos Jaga 1', x: 28, z: 36, w: 9, d: 10, h: 5.8, roofH: 2.8 });
+/* ================= PENYUSUNAN BANGUNAN KOMPLEK PARASAMYA ================= */
 
-allBuildings.forEach((b, i) => { b.delay = i * 0.14; });
+// 1) Bangunan Utama: Pendopo Parasamya (sesuai script awal x:0, z:-6)
+createBuilding({
+  name: 'Pendopo Parasamya',
+  x: 0, z: -6,
+  w: 31, d: 22, h: 9.2, roofH: 6.8,
+  style: 'joglo',
+  labelClass: 'gold'
+});
 
-// Kanopi putih fasad utara Gedung Selatan Tengah
-const canopy = new THREE.Mesh(
-  new THREE.BoxGeometry(10, 0.6, 2.4),
-  new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.6, emissive: 0x94a3b8, emissiveIntensity: 0.12 })
-);
-canopy.position.set(2, 5.2, 22.8);
-canopy.castShadow = true;
-scene.add(canopy);
+// 2) Serambi Joglo Depan (Selatan Pendopo)
+createBuilding({
+  name: 'Serambi Pendopo',
+  x: 0, z: 8.5,
+  w: 15, d: 9, h: 5.2, roofH: 4.2,
+  style: 'joglo'
+});
 
-/* ================= JALAN LUAR (KONTEKS) ================= */
+// 3) Sayap Barat & Timur Selatan (mengapit Pendopo)
+createBuilding({ name: 'Sayap Barat Selatan', x: -30, z: -2, w: 13, d: 42, h: 7.5, roofH: 4.2 });
+createBuilding({ name: 'Pos Jaga 1', x: -32, z: 24, w: 8.5, d: 9.5, h: 5.0, roofH: 3.5 });
+createBuilding({ name: 'Sayap Timur Selatan', x: 30, z: -4, w: 13, d: 38, h: 7.5, roofH: 4.2 });
+
+// 4) Sayap Barat & Timur Tengah
+createBuilding({ name: 'Sayap Barat Tengah', x: -30, z: -28, w: 13, d: 24, h: 8.0, roofH: 4.2 });
+createBuilding({ name: 'Sayap Timur Tengah', x: 30, z: -28, w: 13, d: 26, h: 8.0, roofH: 4.2 });
+
+// 5) 
+createBuilding({ name: '', x: 0, z: -18, w: 7, d: 14, h: 4.5, roofH: 1.5 });
+
+// 6) Komplek Gedung Induk Parasamya (Kantor Pemkab Bantul)
+createBuilding({
+  name: 'Gedung Induk Parasamya',
+  x: 0, z: -68,
+  w: 46, d: 32, h: 14.0, roofH: 9.5,
+  style: 'joglo_complex',
+  wallColor: 'white'
+ createBuilding({ name:, x: 0, z: -29, w: 16, d: 12, h: 7.0, roofH: 5.0, style: 'joglo' });
+});
+createBuilding({ name: 'Sayap Barat Utara', x: -35, z: -66, w: 14, d: 44, h: 12.5, roofH: 4.8, wallColor: 'white' });
+createBuilding({ name: 'Sayap Timur Utara', x: 35, z: -66, w: 14, d: 44, h: 12.5, roofH: 4.8, wallColor: 'white' });
+createBuilding({ name: '', x: -18, z: -52, w: 10, d: 8, h: 6.5, roofH: 3.8 });
+createBuilding({ name: '', x: 18, z: -52, w: 10, d: 8, h: 6.5, roofH: 3.8 });
+
+// 7) Pos Jaga Gerbang Selatan (2 buah, atap joglo putih)
+createBuilding({
+  name: 'Pos Jaga Barat',
+  x: -6.5, z: 40.5,
+  w: 5.2, d: 4.5, h: 3.2, roofH: 2.8,
+  style: 'joglo',
+  wallColor: 'white'
+});
+createBuilding({
+  name: 'Pos Jaga Timur',
+  x: 8.0, z: 40.5,
+  w: 5.2, d: 4.5, h: 3.2, roofH: 2.8,
+  style: 'joglo',
+  wallColor: 'white'
+});
+
+allBuildings.forEach((b, i) => { b.delay = i * 0.11; });
+
+/* ================= FUNGSI GERBANG SELATAN (2 PINTU) ================= */
+function createSouthGate({ name, x, z, width, type = 'entry' }) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+
+  const isEntry = type === 'entry';
+
+  // Apron paving: bata merah (barat/masuk) vs abu-abu (timur/keluar-darurat)
+  const apronMat = new THREE.MeshStandardMaterial({
+    color: isEntry ? 0x9e3b33 : 0x64748b,
+    roughness: 0.85
+  });
+  const apron = new THREE.Mesh(new THREE.BoxGeometry(width + 9, 0.16, 6.5), apronMat);
+  apron.position.set(0, 0.08, 0.5);
+  apron.receiveShadow = true;
+  g.add(apron);
+
+  // Kanstin hitam-putih
+  const curbGeo = new THREE.BoxGeometry(width + 9.4, 0.22, 0.5);
+  const curbMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0 });
+  const curbFront = new THREE.Mesh(curbGeo, curbMat);
+  curbFront.position.set(0, 0.11, 3.85);
+  g.add(curbFront);
+
+  // 4 Pilar Putih + Lampu Globe
+  const pillarMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 });
+  const offsets = [-width / 2 - 2.6, -width / 2, width / 2, width / 2 + 2.6];
+  offsets.forEach(px => {
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 4.2, 0.95), pillarMat);
+    pillar.position.set(px, 2.1, 0);
+    pillar.castShadow = true;
+    pillar.receiveShadow = true;
+    g.add(pillar);
+
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.25, 1.15), pillarMat);
+    cap.position.set(px, 4.3, 0);
+    g.add(cap);
+
+    const globe = new THREE.Mesh(
+      new THREE.SphereGeometry(0.34, 12, 12),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff8e1, emissiveIntensity: 0.65 })
+    );
+    globe.position.set(px, 4.72, 0);
+    g.add(globe);
+  });
+
+  // Daun Pintu Besi
+  const fenceColor = isEntry ? 0x1a1a1a : 0x6b4c1e; // barat: hitam; timur: cokelat keemasan
+  const gateMat = new THREE.MeshStandardMaterial({ color: fenceColor, roughness: 0.45, metalness: 0.65 });
+  const gatePanel = new THREE.Mesh(new THREE.BoxGeometry(width, 3.1, 0.22), gateMat);
+  gatePanel.position.set(0, 1.55, 0);
+  gatePanel.castShadow = true;
+  g.add(gatePanel);
+
+  // Aksen bendera merah-putih / lampu kedaruratan
+  if (isEntry) {
+    const bannerMat = new THREE.MeshBasicMaterial({ color: 0xdc2626, side: THREE.DoubleSide });
+    [-width / 2 - 1.2, width / 2 + 1.2].forEach(bx => {
+      const banner = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.8), bannerMat);
+      banner.position.set(bx, 2.6, 0.25);
+      g.add(banner);
+    });
+  } else {
+    // Lampu kedaruratan / jalur opsional di gerbang timur
+    const beacon = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28, 10, 10),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 1.5 })
+    );
+    beacon.position.set(0, 4.1, 0);
+    g.add(beacon);
+  }
+
+  // Label Gerbang
+  const div = document.createElement('div');
+  div.className = 'label ' + (isEntry ? 'green' : 'red');
+  div.textContent = name;
+  div.style.opacity = '1';
+  const labelObj = new CSS2DObject(div);
+  labelObj.position.set(x, 6.5, z + 1.5);
+  scene.add(labelObj);
+  allLabels.push({ el: div, obj: labelObj });
+
+  scene.add(g);
+}
+
+// Gerbang Barat = Masuk Utama | Gerbang Timur = Keluar /
+createSouthGate({ name: 'Gerbang Barat (Masuk Utama)', x: -14, z: 45.5, width: 8.5, type: 'entry' });
+createSouthGate({ name: 'Gerbang Timur (Keluar)', x: 14.5, z: 45.5, width: 8.5, type: 'out' });
+
+/* ================= PAGAR KELILING KOMPLEK ================= */
+const fenceBaseMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 });
+const fenceIronMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.4 });
+
+function addFenceSegment(x1, z1, x2, z2) {
+  const dx = x2 - x1, dz = z2 - z1;
+  const len = Math.hypot(dx, dz);
+  const angle = Math.atan2(dx, dz);
+  const g = new THREE.Group();
+
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.5, len), fenceBaseMat);
+  base.position.y = 0.75;
+  base.castShadow = true;
+  base.receiveShadow = true;
+  g.add(base);
+
+  const iron = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.8, len), fenceIronMat);
+  iron.position.y = 2.4;
+  iron.castShadow = true;
+  g.add(iron);
+
+  g.position.set((x1 + x2) / 2, 0, (z1 + z2) / 2);
+  g.rotation.y = angle;
+  scene.add(g);
+}
+
+// Pagar Barat & Timur (Jl. KH Agus Salim)
+addFenceSegment(-46, -99, -46, 44);
+addFenceSegment( 46, -99,  46, 44);
+// Pagar Utara
+addFenceSegment(-46, -99, 46, -99);
+// Pagar Selatan (dengan celah 2 gerbang)
+addFenceSegment(-46, 44, -19, 44);
+addFenceSegment(-9.5, 44, 5.2, 44);
+addFenceSegment(10.2, 44, 19.5, 44);
+addFenceSegment(19.5, 44, 46, 44);
+
+/* ================= JALAN LUAR (Jl. KH AGUS SALIM & JALAN SELATAN) ================= */
 const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x1b2432, roughness: 0.92 });
 const markMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.55 });
 
-const roadEast = new THREE.Mesh(new THREE.PlaneGeometry(11, 340), asphaltMat);
+// Jl. KH Agus Salim Barat & Timur (Utara-Selatan)
+const roadWest = new THREE.Mesh(new THREE.PlaneGeometry(10, 360), asphaltMat);
+roadWest.rotation.x = -Math.PI / 2;
+roadWest.position.set(-53, 0.16, -20);
+roadWest.receiveShadow = true;
+scene.add(roadWest);
+
+const roadEast = new THREE.Mesh(new THREE.PlaneGeometry(10, 360), asphaltMat);
 roadEast.rotation.x = -Math.PI / 2;
-roadEast.position.set(67, 0.16, 0);
+roadEast.position.set(53, 0.16, -20);
 roadEast.receiveShadow = true;
 scene.add(roadEast);
 
-const roadSouth = new THREE.Mesh(new THREE.PlaneGeometry(360, 9), asphaltMat);
+// Jalan pemisah Komplek & Alun-Alun Paseban (Selatan, z = 54)
+const roadSouth = new THREE.Mesh(new THREE.PlaneGeometry(160, 9), asphaltMat);
 roadSouth.rotation.x = -Math.PI / 2;
-roadSouth.position.set(10, 0.16, 56);
+roadSouth.position.set(0, 0.16, 54);
 roadSouth.receiveShadow = true;
 scene.add(roadSouth);
 
-const roadNorth = new THREE.Mesh(new THREE.PlaneGeometry(360, 9), asphaltMat);
+// Jalan Utara konteks (z = -108)
+const roadNorth = new THREE.Mesh(new THREE.PlaneGeometry(160, 8), asphaltMat);
 roadNorth.rotation.x = -Math.PI / 2;
-roadNorth.position.set(10, 0.16, -56);
+roadNorth.position.set(0, 0.16, -108);
 roadNorth.receiveShadow = true;
 scene.add(roadNorth);
 
-for (let z = -160; z <= 160; z += 9) {
-  const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 4.2), markMat);
+// Marka jalan luar
+for (let z = -170; z <= 170; z += 9) {
+  [-53, 53].forEach(rx => {
+    const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 4.2), markMat);
+    dash.rotation.x = -Math.PI / 2;
+    dash.position.set(rx, 0.19, z);
+    scene.add(dash);
+  });
+}
+for (let x = -75; x <= 75; x += 9) {
+  const dash = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.28), markMat);
   dash.rotation.x = -Math.PI / 2;
-  dash.position.set(67, 0.19, z);
+  dash.position.set(x, 0.19, 54);
   scene.add(dash);
 }
 
@@ -416,7 +657,7 @@ function addInternalRoad(x, z, length, width, orientation = 'x', options = {}) {
   g.add(roadMesh);
 
   if (sidewalk) {
-    const curbW = 1.1, curbH = 0.14;
+    const curbW = 1.0, curbH = 0.14;
     [-1, 1].forEach(side => {
       if (orientation === 'x') {
         const curb = new THREE.Mesh(new THREE.BoxGeometry(length, curbH, curbW), intCurbMat);
@@ -435,7 +676,7 @@ function addInternalRoad(x, z, length, width, orientation = 'x', options = {}) {
   }
 
   if (centerLine && width >= 5) {
-    const dashLen = 2.6, gap = 2.2, step = dashLen + gap;
+    const dashLen = 2.4, gap = 2.0, step = dashLen + gap;
     const count = Math.floor(length / step);
     for (let i = 0; i < count; i++) {
       const pos = -length / 2 + dashLen / 2 + i * step + gap / 2;
@@ -455,54 +696,54 @@ function addInternalRoad(x, z, length, width, orientation = 'x', options = {}) {
   return g;
 }
 
-// Koridor Utara & Selatan
-addInternalRoad(-6, -22.8, 138, 4.8, 'x', { centerLine: true });
-addInternalRoad(-6, 17.5, 138, 6.0, 'x', { centerLine: true, yellowLine: true });
+// Loop Depan / Selatan (di depan Pendopo & Pos Jaga)
+addInternalRoad(0, 35, 68, 6.0, 'x', { centerLine: true, yellowLine: true });
 
-// Boulevard Timur (Utara–Selatan)
-addInternalRoad(40, 0, 90, 7.2, 'z', { centerLine: true });
+// Jalur Masuk Barat (dari Gerbang Barat ke Loop)
+addInternalRoad(-14, 40, 10, 6.0, 'z', { centerLine: false, sidewalk: false });
 
-// Jalan Perimeter
-addInternalRoad(-4, -45.2, 146, 4.6, 'x', { centerLine: false, sidewalk: true });
-addInternalRoad(-4, 45.5, 146, 4.8, 'x', { centerLine: false, sidewalk: true });
-addInternalRoad(-78, 0, 90.5, 4.8, 'z', { centerLine: false, sidewalk: true });
+// Jalur Keluar  (dari Gerbang Timur ke Loop & Jalan Selatan)
+addInternalRoad(14.5, 40, 10, 6.0, 'z', { centerLine: false, sidewalk: false });
 
-// 3 Gerbang ke Jalan Utama Timur
-addInternalRoad(53.5, -22.8, 21, 4.8, 'x', { centerLine: false, sidewalk: false });
-addInternalRoad(53.5, 8, 21, 7.2, 'x', { centerLine: true, yellowLine: true, sidewalk: false });
-addInternalRoad(53.5, 17.5, 21, 5.6, 'x', { centerLine: false, sidewalk: false });
+// Loop Samping Barat & Timur mengelilingi Pendopo
+addInternalRoad(-21, 17, 34, 4.6, 'z', { centerLine: false });
+addInternalRoad( 21, 17, 34, 4.6, 'z', { centerLine: false });
 
-// Akses ke Jalan Selatan Luar
-addInternalRoad(-22, 50.5, 14, 5.0, 'z', { centerLine: false, sidewalk: false });
-addInternalRoad(18, 50.5, 14, 5.0, 'z', { centerLine: false, sidewalk: false });
+// Koridor Tengah Utara (antara Sayap Tengah)
+addInternalRoad(0, -44, 64, 5.2, 'x', { centerLine: true });
 
-// Courtyard Pendopo
+// Jalan Perimeter Dalam
+addInternalRoad(-39, -25, 120, 4.4, 'z', { centerLine: false });
+addInternalRoad( 39, -25, 120, 4.4, 'z', { centerLine: false });
+addInternalRoad(0, -93, 78, 4.4, 'x', { centerLine: false });
+
+// Akses keluar darurat sisi timur menuju Jl. KH Agus Salim Timur
+addInternalRoad(42.5, 35, 15, 5.0, 'x', { centerLine: false, sidewalk: false });
+
+// Courtyard / Plaza Pendopo
 const courtyard = new THREE.Mesh(
-  new THREE.PlaneGeometry(42, 9),
+  new THREE.PlaneGeometry(34, 10),
   new THREE.MeshStandardMaterial({ color: 0x273549, roughness: 0.82, metalness: 0.18 })
 );
 courtyard.rotation.x = -Math.PI / 2;
-courtyard.position.set(0, 0.17, 10.5);
+courtyard.position.set(0, 0.17, 18);
 courtyard.receiveShadow = true;
 internalRoadGroup.add(courtyard);
 
-const plazaCircle = new THREE.Mesh(
-  new THREE.RingGeometry(3.4, 3.8, 48),
-  new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
-);
-plazaCircle.rotation.x = -Math.PI / 2;
-plazaCircle.position.set(0, 0.185, 10.5);
-internalRoadGroup.add(plazaCircle);
-
-// Zebra cross gerbang tengah
+// Zebra cross gerbang barat & timur
 for (let i = -2; i <= 2; i++) {
-  const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 5.2), intMarkMat);
-  stripe.rotation.x = -Math.PI / 2;
-  stripe.position.set(61.5 + i * 1.15, 0.193, 8);
-  internalRoadGroup.add(stripe);
+  const stripeW = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 5.2), intMarkMat);
+  stripeW.rotation.x = -Math.PI / 2;
+  stripeW.position.set(-14 + i * 1.15, 0.193, 48.5);
+  internalRoadGroup.add(stripeW);
+
+  const stripeE = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 5.2), intMarkMat);
+  stripeE.rotation.x = -Math.PI / 2;
+  stripeE.position.set(14.5 + i * 1.15, 0.193, 48.5);
+  internalRoadGroup.add(stripeE);
 }
 
-/* ================= LAMPU JALAN INTERNAL ================= */
+/* ================= LAMPU JALAN ================= */
 const lampPoleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.35 });
 const lampGlowMat = new THREE.MeshStandardMaterial({
   color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.4
@@ -526,26 +767,26 @@ function addStreetLamp(x, z, orientation = 'x') {
   internalRoadGroup.add(g);
 }
 
-for (let z = -40; z <= 40; z += 13) addStreetLamp(44.9, z, 'z');
-for (let x = -68; x <= 30; x += 18) {
-  addStreetLamp(x, -26.2, 'x');
-  addStreetLamp(x, 21.7, 'x');
+for (let x = -30; x <= 30; x += 12) {
+  addStreetLamp(x, 38.5, 'x');
 }
-addStreetLamp(52, 3.8, 'x');
-addStreetLamp(52, 12.2, 'x');
-addStreetLamp(-12, 10.5, 'z');
-addStreetLamp(12, 10.5, 'z');
+for (let z = -85; z <= 20; z += 15) {
+  addStreetLamp(-42.5, z, 'z');
+  addStreetLamp( 42.5, z, 'z');
+}
+[-14, 14.5].forEach(gx => {
+  addStreetLamp(gx - 3.5, 44, 'z');
+  addStreetLamp(gx + 3.5, 44, 'z');
+});
 
-/* ================= AREA PARKIR ================= */
+/* ================= AREA PARKIR & MOBIL ================= */
 const parkingMat = new THREE.MeshStandardMaterial({ color: 0x1a2536, roughness: 0.9 });
+const parkingFront = new THREE.Mesh(new THREE.PlaneGeometry(34, 10), parkingMat);
+parkingFront.rotation.x = -Math.PI / 2;
+parkingFront.position.set(0, 0.15, 27);
+parkingFront.receiveShadow = true;
+scene.add(parkingFront);
 
-const parkingInternal = new THREE.Mesh(new THREE.PlaneGeometry(14, 84), parkingMat);
-parkingInternal.rotation.x = -Math.PI / 2;
-parkingInternal.position.set(50.5, 0.14, 0);
-parkingInternal.receiveShadow = true;
-scene.add(parkingInternal);
-
-/* ================= MOBIL ================= */
 const carBodyGeo = new THREE.BoxGeometry(1.8, 0.75, 4.2);
 const carCabGeo = new THREE.BoxGeometry(1.55, 0.55, 2.1);
 const carColors = [0xe2e8f0, 0x94a3b8, 0x1e293b, 0xdc2626, 0x2563eb, 0xf8fafc, 0x475569];
@@ -563,51 +804,49 @@ function makeCar(color) {
   return g;
 }
 
-// Mobil parkir di sisi barat Jalan Timur (menghindari gerbang)
-for (let z = -38; z <= 38; z += 6.8) {
-  if (Math.abs(z + 22.8) < 6 || Math.abs(z - 8) < 7 || Math.abs(z - 17.5) < 6) continue;
+// Mobil di area parkir depan
+for (let x = -12; x <= 12; x += 5.5) {
+  if (Math.abs(x) < 3) continue;
   const car = makeCar(carColors[Math.floor(Math.random() * carColors.length)]);
-  car.position.set(59.2 + (Math.random() - 0.5) * 1.0, 0.1, z + (Math.random() - 0.5) * 1.6);
-  car.rotation.y = Math.PI + (Math.random() - 0.5) * 0.07;
+  car.position.set(x, 0.1, 27 + (Math.random() - 0.5) * 1.2);
+  car.rotation.y = Math.PI / 2 + (Math.random() - 0.5) * 0.08;
   scene.add(car);
 }
 
-// Mobil parkir di area parkir internal timur
-for (let z = -34; z <= 34; z += 8.5) {
-  const car = makeCar(carColors[Math.floor(Math.random() * carColors.length)]);
-  car.position.set(50.5, 0.1, z);
-  car.rotation.y = Math.PI / 2;
-  scene.add(car);
-}
-
-// Mobil lalu lintas jalan luar
+// Mobil di sisi jalan luar
 const movingCars = [];
-for (let i = 0; i < 6; i++) {
+for (let i = 0; i < 8; i++) {
   const car = makeCar(carColors[i % carColors.length]);
+  const isZ = i < 4;
   car.userData = {
-    axis: i < 4 ? 'z' : 'x',
+    axis: isZ ? 'z' : 'x',
     speed: 7 + Math.random() * 5,
     dir: i % 2 === 0 ? 1 : -1,
-    offset: i * 60 - 90,
-    lane: i < 2 ? 64.8 : (i < 4 ? 69.2 : 56)
+    offset: i * 50 - 110,
+    lane: isZ
+      ? (i < 2 ? -56 : -50)
+      : (i < 6 ? 52 : 56)
   };
   movingCars.push(car);
   scene.add(car);
 }
 
-// Shuttle patroli internal
+// Shuttle patroli internal (mengelilingi Pendopo dan jalur tengah)
 const shuttle = makeCar(0x0ea5e9);
 scene.add(shuttle);
 
 const shuttlePath = [
-  new THREE.Vector3(-68, 0.1, -22.8),
-  new THREE.Vector3( 40, 0.1, -22.8),
-  new THREE.Vector3( 40, 0.1,  17.5),
-  new THREE.Vector3(-68, 0.1,  17.5)
+  new THREE.Vector3(-14, 0.1, 35),
+  new THREE.Vector3( 14.5, 0.1, 35),
+  new THREE.Vector3( 21, 0.1, 17),
+  new THREE.Vector3( 21, 0.1, -35),
+  new THREE.Vector3( 0, 0.1, -44),
+  new THREE.Vector3(-21, 0.1, -35),
+  new THREE.Vector3(-21, 0.1, 17)
 ];
 let shuttleSeg = 0;
 let shuttleT = 0;
-const shuttleSpeed = 9.5;
+const shuttleSpeed = 9.0;
 
 /* ================= POHON ================= */
 const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3d2b1f, roughness: 0.95 });
@@ -617,18 +856,29 @@ const leafMat = new THREE.MeshStandardMaterial({
 });
 const trees = [];
 
-function makeTree(x, z, s = 1) {
+function makeTree(x, z, s = 1, isPalm = false) {
   const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 2.8, 6), trunkMat);
-  trunk.position.y = 1.4;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.38, isPalm ? 4.2 : 2.8, 6), trunkMat);
+  trunk.position.y = isPalm ? 2.1 : 1.4;
   trunk.castShadow = true;
-  const c1 = new THREE.Mesh(new THREE.ConeGeometry(2.0, 4.6, 7), leafMat);
-  c1.position.y = 4.8;
-  c1.castShadow = true;
-  const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.2, 7), leafMat);
-  c2.position.y = 6.6;
-  c2.castShadow = true;
-  g.add(trunk, c1, c2);
+  g.add(trunk);
+
+  if (isPalm) {
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(2.2, 7, 7), leafMat);
+    crown.position.y = 5.2;
+    crown.scale.set(1.1, 0.55, 1.1);
+    crown.castShadow = true;
+    g.add(crown);
+  } else {
+    const c1 = new THREE.Mesh(new THREE.ConeGeometry(2.0, 4.6, 7), leafMat);
+    c1.position.y = 4.8;
+    c1.castShadow = true;
+    const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.2, 7), leafMat);
+    c2.position.y = 6.6;
+    c2.castShadow = true;
+    g.add(c1, c2);
+  }
+
   g.position.set(x, 0, z);
   g.scale.setScalar(s);
   g.userData.phase = Math.random() * Math.PI * 2;
@@ -636,26 +886,27 @@ function makeTree(x, z, s = 1) {
   trees.push(g);
 }
 
-// Kluster pohon dalam komplek (disesuaikan agar tidak menimpa jalan)
+// Pepohonan sesuai satelit: depan gerbang, courtyard pendopo, dan taman tengah
 [
-  [13, -16, 1.35], [16, -8, 1.5], [13, 0, 1.3], [21, 3, 1.45],
-  [12, 12, 1.2], [23, -15, 1.2], [8, 13.5, 1.1], [27, 11, 1.1],
-  [29, -25, 1.0], [-8, 13.8, 0.95], [-16, 14.5, 1.0],
-  [46, -30, 1.0], [46, -12, 1.0], [46, 28, 1.0]
-].forEach(([x, z, s]) => makeTree(x, z, s));
+  // Depan / selatan
+  [-25, 32, 1.25, true], [-19, 33, 1.2, true], [24, 32, 1.25, true], [20, 33, 1.15, true],
+  [-28, 24, 1.3, false], [-12, 22, 1.2, false], [12, 22, 1.2, false], [28, 24, 1.3, false],
+  // Sekitar Pendopo
+  [-16, 12, 1.15, true], [16, 12, 1.15, true],
+  [-17, -14, 1.3, false], [17, -14, 1.3, false],
+  // Tengah
+  [-12, -26, 1.1, true], [12, -26, 1.1, true],
+  [-15, -40, 1.25, false], [15, -40, 1.25, false],
+  // Samping barat/timur
+  [-39, 18, 1.1, false], [39, 18, 1.1, false],
+  [-39, -18, 1.2, false], [39, -18, 1.2, false],
+  // Utara
+  [-12, -88, 1.2, false], [12, -88, 1.2, false]
+].forEach(([x, z, s, palm]) => makeTree(x, z, s, palm));
 
-// Barisan pohon sisi timur jalan
-for (let z = -44; z <= 44; z += 11) {
-  if (Math.abs(z + 22.8) < 5 || Math.abs(z - 8) < 6 || Math.abs(z - 17.5) < 5) continue;
-  makeTree(74.5, z, 0.95 + Math.random() * 0.35);
-}
-
-[[78, -42, 1.2], [84, -30, 1.3], [86, 28, 1.25], [78, 42, 1.1]]
-  .forEach(([x, z, s]) => makeTree(x, z, s));
-
-/* ================= LAPANGAN PASEBAN ================= */
+/* ================= ALUN-ALUN PASEBAN (SELATAN, z=82) ================= */
 const pasebanGroup = new THREE.Group();
-pasebanGroup.position.set(112, 0, 0);
+pasebanGroup.position.set(0, 0, 82);
 
 function roundedRectShape(hw, hd, cr) {
   const s = new THREE.Shape();
@@ -672,7 +923,7 @@ function roundedRectShape(hw, hd, cr) {
 }
 
 const trackMesh = new THREE.Mesh(
-  new THREE.ShapeGeometry(roundedRectShape(31, 33, 9), 20),
+  new THREE.ShapeGeometry(roundedRectShape(26, 26, 7), 20),
   new THREE.MeshStandardMaterial({ color: 0xcdbfa3, roughness: 0.9 })
 );
 trackMesh.rotation.x = -Math.PI / 2;
@@ -681,40 +932,51 @@ trackMesh.receiveShadow = true;
 pasebanGroup.add(trackMesh);
 
 const grassMesh = new THREE.Mesh(
-  new THREE.ShapeGeometry(roundedRectShape(25.5, 27.5, 7), 20),
+  new THREE.ShapeGeometry(roundedRectShape(21, 21, 5.5), 20),
   new THREE.MeshStandardMaterial({ color: 0x3f7342, roughness: 0.95 })
 );
 grassMesh.rotation.x = -Math.PI / 2;
 grassMesh.position.y = 0.21;
 grassMesh.receiveShadow = true;
 pasebanGroup.add(grassMesh);
+
+// Pohon di sudut Alun-alun
+[[-24, -24], [24, -24], [-24, 24], [24, 24]].forEach(([tx, tz]) => {
+  const g = new THREE.Group();
+  const c = new THREE.Mesh(new THREE.SphereGeometry(2.6, 7, 7), leafMat);
+  c.position.y = 4.8;
+  c.castShadow = true;
+  g.add(c);
+  g.position.set(tx, 0, tz);
+  pasebanGroup.add(g);
+});
 scene.add(pasebanGroup);
 
-/* ================= KONTEKS 200m ================= */
+/* ================= KONTEKS 200m (Sekolah, Permukiman, Sawah) ================= */
 const contextGroup = new THREE.Group();
 scene.add(contextGroup);
 
-// Sawah barat daya
+// Sawah di sisi Barat
 const sawah = new THREE.Mesh(
-  new THREE.PlaneGeometry(28, 52),
+  new THREE.PlaneGeometry(55, 85),
   new THREE.MeshStandardMaterial({ color: 0x2d6a3e, roughness: 0.95 })
 );
 sawah.rotation.x = -Math.PI / 2;
-sawah.position.set(-118, 0.11, 26);
+sawah.position.set(-120, 0.11, -10);
 sawah.receiveShadow = true;
 contextGroup.add(sawah);
 
-for (let i = -1; i <= 1; i++) {
+for (let i = -2; i <= 2; i++) {
   const line = new THREE.Mesh(
-    new THREE.PlaneGeometry(26, 1.0),
+    new THREE.PlaneGeometry(52, 1.0),
     new THREE.MeshBasicMaterial({ color: 0x1b4728, transparent: true, opacity: 0.5 })
   );
   line.rotation.x = -Math.PI / 2;
-  line.position.set(-118, 0.12, 26 + i * 16);
+  line.position.set(-120, 0.12, -10 + i * 18);
   contextGroup.add(line);
 }
 
-// Rumah permukiman
+// Rumah permukiman sekitar
 const houseWallMat = new THREE.MeshStandardMaterial({ color: 0xd6cfc4, roughness: 0.88 });
 const houseRoofMats = [
   new THREE.MeshStandardMaterial({ color: 0x854a35, roughness: 0.75, flatShading: true }),
@@ -744,55 +1006,51 @@ function addHouse(x, z, w, d, h) {
   contextGroup.add(g);
 }
 
-for (let gx = -190; gx <= 190; gx += 15.5) {
-  for (let gz = -190; gz <= 190; gz += 15.5) {
+for (let gx = -190; gx <= 190; gx += 16) {
+  for (let gz = -190; gz <= 190; gz += 16) {
     const px = gx + (Math.random() - 0.5) * 6;
     const pz = gz + (Math.random() - 0.5) * 6;
-    const dist = Math.hypot(px, pz);
-    if (dist > 195 || dist < 92) continue;
+    const dist = Math.hypot(px, pz - 15);
+    if (dist > 195 || dist < 85) continue;
 
-    // Hindari area komplek, lapangan, jalan, sawah
-    if (px > -90 && px < 90 && pz > -58 && pz < 58) continue;
-    if (Math.abs(px - 67) < 12) continue;
-    if (Math.abs(pz - 56) < 9 || Math.abs(pz + 56) < 9) continue;
-    if (px > 70 && px < 152 && Math.abs(pz) < 48) continue;
-    if (px > -124 && px < -102 && pz > 0 && pz < 54) continue;
+    // Hindari komplek inti, alun-alun, jalan utama, sawah
+    if (px > -58 && px < 58 && pz > -112 && pz < 60) continue;
+    if (px > -36 && px < 36 && pz > 48 && pz < 116) continue;
+    if (Math.abs(px + 53) < 9 || Math.abs(px - 53) < 9) continue;
+    if (Math.abs(pz - 54) < 8) continue;
+    if (px > -150 && px < -90 && pz > -55 && pz < 35) continue;
 
-    addHouse(px, pz, 8 + Math.random() * 6, 8 + Math.random() * 6, 3.2 + Math.random() * 2.6);
+    addHouse(px, pz, 8 + Math.random() * 5, 8 + Math.random() * 5, 3.2 + Math.random() * 2.4);
   }
 }
 
 for (let i = 0; i < 45; i++) {
   const ang = Math.random() * Math.PI * 2;
-  const r = 100 + Math.random() * 90;
+  const r = 100 + Math.random() * 88;
   const x = Math.cos(ang) * r;
-  const z = Math.sin(ang) * r;
-  if (x > -95 && x < 95 && z > -60 && z < 60) continue;
-  if (Math.abs(x - 67) < 10 && Math.abs(z) < 150) continue;
-  if (x > 75 && x < 150 && Math.abs(z) < 45) continue;
-  makeTree(x, z, 0.8 + Math.random() * 0.5);
+  const z = 15 + Math.sin(ang) * r;
+  if (x > -60 && x < 60 && z > -115 && z < 118) continue;
+  if (Math.abs(x + 53) < 8 || Math.abs(x - 53) < 8) continue;
+  makeTree(x, z, 0.8 + Math.random() * 0.45, Math.random() > 0.7);
 }
 
-/* ================= LABEL LOKASI & JALAN ================= */
-addStaticLabel('Lapangan Paseban', 112, 5, 0, 'green');
-addStaticLabel('Jalan Utama Timur', 67, 4, -58, 'gold');
-addStaticLabel('Koridor Utara', -32, 6, -22.8, 'gold');
-addStaticLabel('Koridor Selatan', -32, 6, 17.5, 'gold');
-addStaticLabel('Boulevard Timur', 40, 8, -42, 'gold');
-addStaticLabel('Pintu Utama Komplek', 58, 7, 8, 'gold');
-addStaticLabel('Courtyard Pendopo', 0, 7, 10.5);
-addStaticLabel('Area Parkir', 50.5, 5, -35, 'gold');
-addStaticLabel('Sawah Kurahan', -118, 5, 26, 'green');
-addStaticLabel('Batas Radius 200 m', 0, 4, -200, 'gold');
+/* ================= LABEL LOKASI ================= */
+addStaticLabel('Alun-Alun Paseban Bantul', 0, 5, 82, 'green');
+addStaticLabel('Jl. KH Agus Salim (Barat)', -53, 4, -40, 'gold');
+addStaticLabel('Jl. KH Agus Salim (Timur)', 53, 4, -40, 'gold');
+addStaticLabel('Jalan Pemisah Alun-Alun', 0, 4, 54, 'gold');
+addStaticLabel('Loop Selatan / Parkir', 0, 5, 30, 'gold');
+addStaticLabel('Jalur Keluar Darurat →', 34, 5, 35, 'red');
+addStaticLabel('Batas Radius 200 m', 0, 4, -185, 'gold');
 
-/* ================= GELOMBANG & DRONE ================= */
+/* ================= GELOMBANG SCAN & DRONE ================= */
 const scanMat = new THREE.MeshBasicMaterial({
   color: 0x38bdf8, transparent: true, opacity: 0.65,
   side: THREE.DoubleSide, depthWrite: false
 });
 const scanRing = new THREE.Mesh(new THREE.RingGeometry(0.985, 1.0, 128), scanMat);
 scanRing.rotation.x = -Math.PI / 2;
-scanRing.position.y = 0.45;
+scanRing.position.set(0, 0.45, 15);
 scene.add(scanRing);
 
 const drone = new THREE.Group();
@@ -805,7 +1063,7 @@ droneLight.position.y = -1;
 drone.add(droneLight);
 scene.add(drone);
 
-/* ================= MODE HOLOGRAm ================= */
+/* ================= MODE HOLOGRAM ================= */
 let modeHolo = false;
 const normalColors = new Map();
 allBuildings.forEach(b => {
@@ -887,7 +1145,7 @@ function animate() {
 
   // 1) Bangunan tumbuh
   allBuildings.forEach((b, i) => {
-    const t = THREE.MathUtils.clamp((elapsed - b.delay) / 1.05, 0, 1);
+    const t = THREE.MathUtils.clamp((elapsed - b.delay) / 1.0, 0, 1);
     const ease = 1 - Math.pow(1 - t, 3);
     b.group.scale.y = Math.max(ease, 0.0001);
 
@@ -940,12 +1198,12 @@ function animate() {
 
   // 5) Pohon bergoyang
   trees.forEach(tr => {
-    tr.rotation.z = Math.sin(elapsed * 1.2 + tr.userData.phase) * 0.018;
+    tr.rotation.z = Math.sin(elapsed * 1.2 + tr.userData.phase) * 0.016;
   });
 
   // 6) Drone orbit
-  const da = elapsed * 0.75;
-  drone.position.set(Math.cos(da) * 62, 46 + Math.sin(elapsed * 1.8) * 5, Math.sin(da) * 62);
+  const da = elapsed * 0.72;
+  drone.position.set(Math.cos(da) * 68, 48 + Math.sin(elapsed * 1.8) * 5, 10 + Math.sin(da) * 68);
   drone.rotation.y = -da + Math.PI / 2;
 
   // 7) Lampu jalan berkedip halus
